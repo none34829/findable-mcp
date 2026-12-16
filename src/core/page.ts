@@ -162,7 +162,7 @@ function parseJsonLd(raw: string): JsonLdBlock {
   if (!text) return { raw, error: "The block is empty.", nodes: [] };
   try {
     const value: unknown = JSON.parse(text);
-    const top = (Array.isArray(value) ? value : [value]) as Record<string, unknown>[];
+    const top = (Array.isArray(value) ? value : [value]) as (Record<string, unknown> | null)[];
     if (!top.every((node) => /schema\.org/i.test(JSON.stringify(node?.["@context"] ?? "")))) {
       return { raw, error: 'It has no "@context": "https://schema.org", so nothing can tell what the fields mean.', nodes: [] };
     }

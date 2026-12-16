@@ -80,13 +80,13 @@ describe("URLs", () => {
     "https://example.com:22/",
     "https://example.com:8443/",
   ])("refuses %s before any lookup", (url) => {
-    expect(() => parseTarget(url, HOSTED_POLICY)).toThrowError(expect.objectContaining({ code: "blocked_address" }));
+    expect(() => parseTarget(url, HOSTED_POLICY)).toThrow(expect.objectContaining({ code: "blocked_address" }));
   });
 
   it.each(["ftp://example.com/", "file:///etc/passwd", "javascript:alert(1)", "data:text/html,hi", "gopher://example.com/", "https://user:pass@example.com/", "", "   ", "https://"])(
     "refuses %j as invalid",
     (url) => {
-      expect(() => parseTarget(url, HOSTED_POLICY)).toThrowError(expect.objectContaining({ code: "invalid_url" }));
+      expect(() => parseTarget(url, HOSTED_POLICY)).toThrow(expect.objectContaining({ code: "invalid_url" }));
     },
   );
 
@@ -96,36 +96,38 @@ describe("URLs", () => {
 
   it("accepts loopback with a port only in local mode", () => {
     expect(parseTarget("localhost:3000", LOCAL).href).toBe("http://localhost:3000/");
-    expect(() => parseTarget("http://192.168.1.1/", LOCAL)).toThrowError(expect.objectContaining({ code: "blocked_address" }));
-    expect(() => parseTarget("http://169.254.169.254/", LOCAL)).toThrowError(expect.objectContaining({ code: "blocked_address" }));
+    expect(() => parseTarget("http://192.168.1.1/", LOCAL)).toThrow(expect.objectContaining({ code: "blocked_address" }));
+    expect(() => parseTarget("http://169.254.169.254/", LOCAL)).toThrow(expect.objectContaining({ code: "blocked_address" }));
   });
 });
 
 describe("connections", () => {
   it("refuses a public name that resolves to a private address", async () => {
     const target = await server((_, response) => response.end("secret"));
-    const resolver: Resolver = async () => [{ address: "127.0.0.1", family: 4 }];
+    const resolver: Resolver = () => Promise.resolve([{ address: "127.0.0.1", family: 4 }]);
     await expect(fetcher(HOSTED_POLICY, resolver).fetch(`http://rebind.example.com/`)).rejects.toMatchObject({ code: "blocked_address" });
     expect(target.hits).toEqual([]);
   });
 
   it("refuses a name when only one of its addresses is private", async () => {
-    const resolver: Resolver = async () => [
-      { address: "93.184.215.14", family: 4 },
-      { address: "10.0.0.1", family: 4 },
-    ];
+    const resolver: Resolver = () =>
+      Promise.resolve([
+        { address: "93.184.215.14", family: 4 },
+        { address: "10.0.0.1", family: 4 },
+      ]);
     await expect(fetcher(HOSTED_POLICY, resolver).fetch("http://mixed.example.com/")).rejects.toMatchObject({ code: "blocked_address" });
   });
 
-  it("checks the address it connects to, not an earlier answer (DNS rebinding)", async () => {
+  it("looks a name up once, so the checked address is the one it connects to (DNS rebinding)", async () => {
     let calls = 0;
-    const resolver: Resolver = async () => {
+    const resolver: Resolver = () => {
       calls += 1;
-      return [{ address: calls === 1 ? "127.0.0.1" : "93.184.215.14", family: 4 }];
+      return Promise.resolve([{ address: calls === 1 ? "93.184.215.14" : "127.0.0.1", family: 4 }]);
     };
-    // The single lookup that happens is the one the socket uses, so a resolver
-    // that changes its mind has nothing to exploit.
-    await expect(fetcher(HOSTED_POLICY, resolver).fetch("http://flip.example.com/")).rejects.toMatchObject({ code: "blocked_address" });
+    // A checker that looks up, approves, and then lets the socket look up again
+    // would land on 127.0.0.1 here. Port 80 at the public address may or may not
+    // answer, which doesn't matter: a second lookup is the hole.
+    await fetcher(HOSTED_POLICY, resolver).fetch("http://flip.example.com/", { timeoutMs: 400 }).catch(() => undefined);
     expect(calls).toBe(1);
   });
 
@@ -138,7 +140,7 @@ describe("connections", () => {
   );
 
   it("won't follow a public page to this machine, even in local mode", async () => {
-    const instance = fetcher(LOCAL, async () => [{ address: "127.0.0.1", family: 4 }]);
+    const instance = fetcher(LOCAL, () => Promise.resolve([{ address: "127.0.0.1", family: 4 }]));
     await expect(instance.fetch("http://public.example.com/")).rejects.toMatchObject({ code: "blocked_address" });
   });
 
@@ -198,6 +200,6 @@ describe("limits", () => {
   it("explains a refused connection", async () => {
     const target = await serve((_, response) => response.end());
     await target.close();
-    await expect(fetcher(LOCAL).fetch(target.origin)).rejects.toMatchObject({ code: "connection_failed", nextStep: expect.stringContaining("browser") });
+    await expect(fetcher(LOCAL).fetch(target.origin)).rejects.toMatchObject({ code: "connection_failed", nextStep: expect.stringContaining("browser") as string });
   });
 });

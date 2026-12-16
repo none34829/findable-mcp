@@ -447,7 +447,9 @@ class Crawler {
       const local = this.toLocal(canonical);
       if (new URL(local).origin === this.origin && !this.statuses.has(local)) targets.add(local);
     }
-    await eachLimit([...targets].slice(0, 5), 2, async (url) => void (await this.probe(url)));
+    await eachLimit([...targets].slice(0, 5), 2, async (url) => {
+      await this.probe(url);
+    });
   }
 
   // ---- plumbing -----------------------------------------------------------

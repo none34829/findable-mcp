@@ -42,7 +42,7 @@ export interface FetchedResource {
 const DEFAULTS = { maxBytes: 2_000_000, timeoutMs: 10_000, maxRedirects: 5 };
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-const systemResolver: Resolver = (hostname) => dns.promises.lookup(hostname, { all: true, verbatim: true });
+const systemResolver: Resolver = (hostname) => dns.promises.lookup(hostname, { all: true, order: "verbatim" });
 
 /**
  * The only way this project opens a network connection.
@@ -181,7 +181,7 @@ export class SafeFetcher {
           if (options.all) callback(null, addresses);
           else callback(null, first.address, first.family);
         },
-        (error: NodeJS.ErrnoException) => callback(error, "", 0),
+        (error: unknown) => callback(error as NodeJS.ErrnoException, "", 0),
       );
     };
   }
@@ -240,7 +240,7 @@ function explain(error: unknown, url: URL, timeoutMs: number, caller: AbortSigna
   if (timeout.aborted) {
     return new CheckError("timeout", `${host} didn't finish answering within ${Math.round(timeoutMs / 1000)} seconds.`, "Check the site is up, then try again. If it's always this slow, that is worth fixing first.");
   }
-  const code = (error as NodeJS.ErrnoException)?.code ?? "";
+  const code = (error as NodeJS.ErrnoException | undefined)?.code ?? "";
   if (code === "ENOTFOUND" || code === "EAI_AGAIN" || code === "ENODATA") {
     return new CheckError("dns_failed", `${host} has no working DNS record.`, "Check the spelling. If the domain is new, DNS may not have spread yet.");
   }
