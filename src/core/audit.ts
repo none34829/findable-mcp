@@ -2,6 +2,7 @@ import { assess } from "./checks/index.js";
 import { crawl, type Progress } from "./crawl.js";
 import { SafeFetcher, type Resolver } from "./net/fetcher.js";
 import { HOSTED_POLICY, parseTarget, type NetworkPolicy } from "./net/policy.js";
+import { quoteSite } from "./quote.js";
 import type { Report } from "./report.js";
 import { VERSION } from "./version.js";
 
@@ -42,7 +43,7 @@ export async function audit(input: string, options: AuditOptions = {}): Promise<
       checked_at: checkedAt,
       duration_ms: Math.round(performance.now() - started),
       ...assess(site),
-      pages: site.pages.map(({ url, status, title, words }) => ({ url, status, title: title?.slice(0, 200) ?? null, words })),
+      pages: site.pages.map(({ url, status, title, words }) => ({ url, status, title: title === null ? null : quoteSite(title), words })),
       skipped_by_robots: site.skippedByRobots.slice(0, 25),
     };
   } finally {

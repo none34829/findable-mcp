@@ -45,12 +45,16 @@ const cli = await build({
   target: "node20",
   charset: "utf8",
   legalComments: "none",
-  minifySyntax: true,
-  minifyWhitespace: true,
+  minify: true,
+  metafile: true,
   // A few bundled packages still call require().
   banner: { js: 'import{createRequire as __createRequire}from"node:module";const require=__createRequire(import.meta.url);' },
   write: false,
 });
+if (process.argv.includes("--sizes")) {
+  const sizes = Object.entries(Object.values(cli.metafile.outputs)[0].inputs).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput);
+  for (const [file, { bytesInOutput }] of sizes.slice(0, 12)) console.log(Math.round(bytesInOutput / 1024), "kB", file);
+}
 await mkdir("skills/findable/scripts", { recursive: true });
 await output("skills/findable/scripts/findable.mjs", cli.outputFiles[0].text);
 if (!check) await chmod("skills/findable/scripts/findable.mjs", 0o755);

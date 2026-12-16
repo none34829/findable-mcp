@@ -1,0 +1,388 @@
+/* Host variables first, so the card looks at home in Claude and ChatGPT. The
+   fallbacks are for hosts that send none. */
+:root {
+  --ink: var(--color-text-primary, light-dark(#1d1d1b, #f1f0ea));
+  --soft: var(--color-text-secondary, light-dark(#5f5e58, #b3b1a8));
+  --line: var(--color-border-tertiary, light-dark(#e3e1d9, #3d3c38));
+  --fill: var(--color-background-secondary, light-dark(#f3f2ec, #30302d));
+  --red: var(--color-text-danger, light-dark(#a32626, #f19a94));
+  --red-fill: var(--color-background-danger, light-dark(#fbe9e7, #4a2522));
+  --amber: var(--color-text-warning, light-dark(#7d5208, #e9bd6b));
+  --amber-fill: var(--color-background-warning, light-dark(#faf0da, #433417));
+  --green: var(--color-text-success, light-dark(#2c6a34, #93cc94));
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
+}
+
+section {
+  display: grid;
+  gap: 16px;
+  padding: 4px;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.soft {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.score {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score.small {
+  font-size: 28px;
+}
+
+.score small {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+}
+
+dt {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: width 0.4s ease-out;
+}
+
+.bar .good {
+  background: var(--green);
+}
+
+.bar .fair {
+  background: var(--amber);
+}
+
+.bar .poor {
+  background: var(--red);
+}
+
+.bar .unknown {
+  width: 30%;
+  animation: slide 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(233%);
+  }
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.pages ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  list-style: none;
+}
+
+.pages li {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--green);
+  opacity: 0.55;
+}
+
+.pages li.low {
+  background: var(--soft);
+}
+
+.pages li.medium {
+  background: var(--amber);
+  opacity: 0.9;
+}
+
+.pages li:is(.high, .blocker) {
+  background: var(--red);
+  opacity: 1;
+}
+
+.findings {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.findings > li {
+  border-bottom: 1px solid var(--line);
+}
+
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+
+.title {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  min-width: 62px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--soft);
+  background: var(--fill);
+}
+
+.tag.medium {
+  color: var(--amber);
+  background: var(--amber-fill);
+}
+
+.tag:is(.high, .blocker) {
+  color: var(--red);
+  background: var(--red-fill);
+}
+
+.tag.blocker {
+  font-weight: 600;
+}
+
+.more {
+  display: grid;
+  gap: 10px;
+  padding: 0 2px 14px;
+}
+
+.evidence {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-sm, 6px);
+  background: var(--fill);
+  overflow-wrap: anywhere;
+}
+
+q {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+}
+
+button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border-secondary, var(--line));
+  border-radius: var(--border-radius-md, 8px);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--fill);
+}
+
+button:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+
+button.main {
+  border-color: transparent;
+  color: var(--color-text-inverse, light-dark(#fff, #1d1d1b));
+  background: var(--color-background-inverse, light-dark(#1d1d1b, #f1f0ea));
+}
+
+button.main:hover {
+  opacity: 0.88;
+}
+
+button.link {
+  justify-self: start;
+  border: 0;
+  padding: 0 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.link:hover {
+  background: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring-info, light-dark(#2563c9, #8ab4f8));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+footer .soft {
+  margin-left: auto;
+}
+
+footer .soft:only-child {
+  margin-left: 0;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.versus > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 7px 2px;
+  border-top: 1px solid var(--line);
+}
+
+th {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+td {
+  width: 22%;
+  font-weight: 600;
+}
+
+td:last-child {
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .versus.lists {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  footer .soft {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar i,
+  .bar .unknown {
+    transition: none;
+    animation: none;
+  }
+}
