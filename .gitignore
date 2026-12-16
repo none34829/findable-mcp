@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.log
+coverage/
+evals/.cache/
+test-results/
+tmp/

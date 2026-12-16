@@ -1,0 +1,55 @@
+{
+  "name": "findable-mcp",
+  "version": "0.1.0",
+  "description": "Checks what stops a website being found on Google and quoted by AI assistants. MCP server, in-chat report card, and a Claude Skill that fixes what it finds.",
+  "license": "MIT",
+  "author": "Forge & Feed (https://forgeandfeed.com)",
+  "homepage": "https://findable-mcp.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/none34829/findable-mcp.git"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "findable": "skills/findable/scripts/findable.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "evals": "tsx evals/run.ts",
+    "check": "npm run build && npm run typecheck && npm run lint && npm test",
+    "dev": "tsx src/cli.ts serve --port 3333",
+    "stdio": "tsx src/cli.ts stdio --allow-local"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@modelcontextprotocol/core": "^2.5.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@vercel/functions": "^3.13.0",
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
