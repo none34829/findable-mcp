@@ -3,8 +3,8 @@ import { KEEP_SECONDS, type Job, type JobStore } from "./jobs.js";
 import { MemoryCounters, type CounterStore } from "./limits.js";
 
 /**
- * Vercel's Runtime Cache, shared by every instance in the region. It's free and
- * needs no account, and it may evict early. That's fine for a report kept for
+ * Vercel's Runtime Cache, shared by every instance in the region. It needs no
+ * setup, costs next to nothing at this size, and may evict early. That's fine for a report kept for
  * an hour, and the reason saved reports would need a real database.
  */
 const cache = () => getCache({ namespace: "findable" });
@@ -30,7 +30,7 @@ export class VercelJobStore implements JobStore {
 /**
  * The cache has no atomic add, so two instances can undercount each other for a
  * moment. Each instance also keeps its own exact count and the higher one wins.
- * Vercel's firewall rule is the hard outer limit.
+ * So these limits are close, not exact.
  */
 export class VercelCounters implements CounterStore {
   private readonly own = new MemoryCounters();

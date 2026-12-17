@@ -3,7 +3,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 import ipaddr from "ipaddr.js";
 import { type NetworkPolicy } from "../core/net/policy.js";
 import { JobRunner, type JobStore } from "./jobs.js";
-import { RateLimiter, type CounterStore } from "./limits.js";
+import { RateLimiter, SHARED, type CounterStore } from "./limits.js";
 import { callKey, createServer } from "./server.js";
 
 export interface HttpOptions {
@@ -102,9 +102,18 @@ function originAllowed(origin: string, request: Request): boolean {
   return host === new URL(request.url).hostname || BROWSER_HOSTS.includes(host);
 }
 
+/**
+ * Where Anthropic's connectors call from, as published at
+ * https://platform.claude.com/docs/en/api/ip-addresses. Every claude.ai user
+ * shares these, so counting them as one person would lock people out because
+ * of each other. ChatGPT calls from hundreds of addresses and doesn't need this.
+ */
+const ANTHROPIC = ["160.79.104.0/21", "153.61.208.0/20"].map((range) => ipaddr.IPv4.parseCIDR(range));
+
 /** One home connection often owns a whole IPv6 /64, so count it as one client. */
 export function clientKey(address: string): string {
   if (!ipaddr.isValid(address)) return "unknown";
   const parsed = ipaddr.process(address);
+  if (parsed.kind() === "ipv4" && ANTHROPIC.some((range) => (parsed as ipaddr.IPv4).match(range))) return `${SHARED}anthropic`;
   return parsed.kind() === "ipv6" ? (parsed as ipaddr.IPv6).parts.slice(0, 4).map((part) => part.toString(16)).join(":") : parsed.toString();
 }

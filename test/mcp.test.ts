@@ -1,9 +1,9 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NetworkPolicy } from "../src/core/net/policy.js";
 import { createHttpHandler, clientKey, type HttpOptions } from "../src/mcp/http.js";
 import { MemoryJobStore } from "../src/mcp/jobs.js";
-import { LIMITS, MemoryCounters } from "../src/mcp/limits.js";
+import { LIMITS, MemoryCounters, RateLimiter } from "../src/mcp/limits.js";
 import type { ToolResult } from "../src/mcp/results.js";
 import { HOSTED_POLICY } from "../src/core/net/policy.js";
 import { LOCAL, serve } from "./helpers.js";
@@ -287,6 +287,45 @@ describe("who may call", () => {
     expect(clientKey("2001:db8:1:3::1")).not.toBe(clientKey("2001:db8:1:2::1"));
     expect(clientKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
     expect(clientKey("garbage")).toBe("unknown");
+  });
+
+  it("counts everyone on claude.ai together, with more room", async () => {
+    expect(clientKey("160.79.104.10")).toBe("shared:anthropic");
+    expect(clientKey("160.79.111.255")).toBe(clientKey("153.61.216.1"));
+    expect(clientKey("160.79.112.0")).toBe("160.79.112.0");
+
+    const limiter = new RateLimiter(new MemoryCounters());
+    for (let index = 0; index < LIMITS.perSharedAddress.count; index += 1) await limiter.take("shared:anthropic", [`a${index}.example`]);
+    await expect(limiter.take("shared:anthropic", ["b.example"])).rejects.toThrow(/People using this app/);
+    await expect(limiter.take("203.0.113.9", ["b.example"])).resolves.toBeUndefined();
+  });
+
+  it("stops one person at the daily limit, even when they go slowly", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-01-05T00:00:00Z"), toFake: ["Date"] });
+    try {
+      const limiter = new RateLimiter(new MemoryCounters());
+      for (let index = 0; index < LIMITS.perClientDaily.count; index += 1) {
+        await limiter.take("203.0.113.7", [`a${index}.example`]);
+        vi.setSystemTime(Date.now() + 60_000);
+      }
+      await expect(limiter.take("203.0.113.7", ["b.example"])).rejects.toThrow(/in a day/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops everyone at the daily total, says when to come back, and starts again the next day", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-01-05T04:00:00Z"), toFake: ["Date"] });
+    try {
+      const limiter = new RateLimiter(new MemoryCounters());
+      for (let index = 0; index < LIMITS.everyone.count; index += 1) await limiter.take(`client-${index}`, [`a${index}.example`]);
+      const refused = limiter.take("someone-new", ["new.example"]);
+      await expect(refused).rejects.toMatchObject({ code: "rate_limited", nextStep: expect.stringMatching(/about 20 hours\. To check now, run it on your own computer/) as string });
+      vi.setSystemTime(Date.parse("2026-01-06T00:00:01Z"));
+      await expect(limiter.take("someone-new", ["new.example"])).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
