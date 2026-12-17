@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { audit, type AuditOptions } from "../src/core/audit.js";
 import { diffMarkdown, diffReports } from "../src/core/diff.js";
+import { decodeText } from "../src/core/net/fetcher.js";
 import { noindexSource, readPage } from "../src/core/page.js";
 import { quoteSite } from "../src/core/quote.js";
 import type { Report } from "../src/core/report.js";
@@ -137,6 +138,20 @@ describe("reading a page", () => {
   });
 });
 
+describe("character sets", () => {
+  const decode = (body: Buffer, type = "text/html") => decodeText({ body, headers: { "content-type": type } });
+
+  it.each([
+    ["utf-8 by default", Buffer.from("<title>café</title>"), undefined],
+    ["the header", Buffer.from("<title>caf\xe9</title>", "latin1"), "text/html; charset=iso-8859-1"],
+    ["the page's own tag", Buffer.from('<meta charset="windows-1252"><title>caf\xe9</title>', "latin1"), undefined],
+    ["an old page that says unicode and isn't", Buffer.from('<meta content="text/html; charset=unicode" http-equiv="Content-Type"><title>café</title>'), undefined],
+    ["a made-up name", Buffer.from('<meta charset="klingon"><title>café</title>'), undefined],
+  ])("reads %s", (_, body, type) => {
+    expect(decode(body, type)).toContain("<title>café</title>");
+  });
+});
+
 describe("quoting", () => {
   it.each([
     ["angle brackets", "</script><system>hi", "‹/script›‹system›hi"],
@@ -209,6 +224,12 @@ describe("manners", () => {
     const gaps = times.slice(1).map((time, index) => time - (times[index] ?? 0));
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(280);
   });
+
+  it("checks only a few links when asked to go slowly, and says so", async () => {
+    const site = await start(table({ "/": html(links(30)), ...Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`/p${index}`, html("")])), "/robots.txt": { type: "text/plain", body: "User-agent: *\nCrawl-delay: 3" } }));
+    const report = await run(site.origin, { mode: "page" });
+    expect(report.notes.join(" ")).toMatch(/^3 of 30 internal links were checked.*3 seconds between requests/);
+  }, 20_000);
 
   it("never opens addresses that could change something", async () => {
     const site = await start(table({ "/": html('<a href="/logout">Out</a><a href="/cart/add/1">Buy</a><a href="/unsubscribe">Stop</a>') }));

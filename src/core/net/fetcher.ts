@@ -257,9 +257,13 @@ function explain(error: unknown, url: URL, timeoutMs: number, caller: AbortSigna
 export function decodeText(resource: Pick<FetchedResource, "body" | "headers">): string {
   const fromHeader = /charset\s*=\s*"?([\w-]+)/i.exec(resource.headers["content-type"] ?? "")?.[1];
   const head = resource.body.subarray(0, 1024).toString("latin1");
-  const label = fromHeader ?? /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head)?.[1] ?? "utf-8";
+  const fromPage = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head)?.[1];
   try {
-    return new TextDecoder(label).decode(resource.body);
+    // A tag we could read as single bytes can't be in a UTF-16 file, whatever
+    // it claims. Browsers treat that as UTF-8, and so does this. Old pages made
+    // with "charset=unicode" depend on it.
+    const declared = fromHeader ?? (fromPage && new TextDecoder(fromPage).encoding.startsWith("utf-16") ? "utf-8" : fromPage);
+    return new TextDecoder(declared ?? "utf-8").decode(resource.body);
   } catch {
     return new TextDecoder("utf-8").decode(resource.body);
   }

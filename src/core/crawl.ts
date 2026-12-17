@@ -373,7 +373,8 @@ class Crawler {
     }
     // Links that appear on the most pages do the most damage, so check them first.
     const ordered = [...candidates].sort((a, b) => b[1].foundOn.size - a[1].foundOn.size);
-    const limit = LINK_LIMIT[facts.mode];
+    // A site that asks for a pause between requests gets one, so fewer links fit.
+    const limit = this.gapMs > 0 ? Math.min(LINK_LIMIT[facts.mode], Math.max(3, Math.floor(10_000 / this.gapMs))) : LINK_LIMIT[facts.mode];
     let newRequests = 0;
     facts.links.total = ordered.length;
 
@@ -398,6 +399,10 @@ class Crawler {
       }
     };
     await eachLimit(ordered, 4, check);
+    const { checked, total } = facts.links;
+    if (checked < total) {
+      this.notes.push(`${checked} of ${total} internal links were checked.${this.gapMs > 0 ? ` This site's robots.txt asks for ${this.gapMs / 1000} seconds between requests, so only a few fit.` : ""}`);
+    }
 
     if (facts.mode === "site") {
       const sample = facts.sitemap.urls
