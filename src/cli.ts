@@ -7,6 +7,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { audit } from "./core/audit.js";
 import { diffMarkdown, diffReports } from "./core/diff.js";
 import { toCheckError } from "./core/errors.js";
+import { parseTarget } from "./core/net/policy.js";
 import { reportSchema, type Report } from "./core/report.js";
 import { VERSION } from "./core/version.js";
 import { createHttpHandler } from "./mcp/http.js";
@@ -14,16 +15,20 @@ import { JobRunner, MemoryJobStore } from "./mcp/jobs.js";
 import { MemoryCounters } from "./mcp/limits.js";
 import { createServer } from "./mcp/server.js";
 import { findingText } from "./mcp/text.js";
+import { withServer } from "./serve-for-check.js";
 
 const HELP = `findable ${VERSION}
 Checks what stops a website being found on Google and quoted by AI assistants.
 
   findable check <url> [--page] [--max-pages 10] [--json file] [--allow-local]
+                       [--start "command that serves the site"]
   findable diff <before.json> <after.json>
   findable stdio [--allow-local]        run as a local MCP server
   findable serve [--port 3333] [--allow-local]   same server over http, for development
 
 --allow-local lets it open sites on this machine (localhost only).
+--start runs your command, waits for the address to answer, checks it, then
+stops that command again. It implies --allow-local.
 `;
 
 const { values, positionals } = parseArgs({
@@ -33,19 +38,23 @@ const { values, positionals } = parseArgs({
     page: { type: "boolean", default: false },
     "max-pages": { type: "string", default: "10" },
     json: { type: "string" },
+    start: { type: "string" },
     port: { type: "string", default: "3333" },
     help: { type: "boolean", short: "h", default: false },
     version: { type: "boolean", short: "v", default: false },
   },
 });
 
-const policy = { allowLoopback: values["allow-local"] };
+const policy = { allowLoopback: values["allow-local"] || values.start !== undefined };
 const [command, ...args] = positionals;
 
 try {
   if (values.version) console.log(VERSION);
   else if (values.help || !command) console.log(HELP);
-  else if (command === "check" && args[0]) await check(args[0]);
+  else if (command === "check" && args[0]) {
+    const url = args[0];
+    await (values.start ? withServer(values.start, parseTarget(url, policy).href, () => check(url)) : check(url));
+  }
   else if (command === "diff" && args[0] && args[1]) console.log(diffMarkdown(diffReports(await load(args[0]), await load(args[1]))));
   else if (command === "stdio") stdio();
   else if (command === "serve") serve(Number(values.port));

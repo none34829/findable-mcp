@@ -11,11 +11,14 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" *)
 Measure, fix the cause, measure again. The checker is one file that runs with Node:
 
 ```
-node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" check <url> --max-pages 25 --json <file>
+node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" check http://localhost:4173 --start "npm start" --max-pages 25 --json <file>
+node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" check https://example.com --max-pages 25 --json <file>
 node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" diff <before.json> <after.json>
 ```
 
-Add `--allow-local` for an address on this machine. If `${CLAUDE_SKILL_DIR}` isn't filled in, use the folder this file is in.
+`--start` runs the project's own command, waits until the address answers, checks it and stops that command again. Use it for every local check. Don't start a server yourself, and never stop processes by name or pattern: other things on this computer may share the name. If the site is already running, leave out `--start` and add `--allow-local`.
+
+If `${CLAUDE_SKILL_DIR}` isn't filled in, use the folder this file is in.
 
 ## 1. Find out how the site is made
 
@@ -27,7 +30,7 @@ Before running anything, find:
 
 ## 2. Check it before touching anything
 
-Build and serve the site locally, then run `check` on it and save the result as `before.json` in a temporary folder outside the project. If it can't be run locally, check the live address and tell the person that the second check has to wait until they deploy.
+Run `check` with `--start` on the local site, building it first if its command doesn't, and save the result as `before.json` in a temporary folder outside the project. If it can't be run locally, check the live address and tell the person that the second check has to wait until they deploy.
 
 Check the local copy even when a live site exists. Otherwise the second check can't show your changes.
 
@@ -63,7 +66,7 @@ While you're in the files, look for problems this tool can't see, because it rea
 
 ## 5. Check again
 
-Build, serve, run the same `check` with the same number of pages, and save it as `after.json`. Then run `diff`.
+Run the same `check` command again with the same number of pages, and save it as `after.json`. Then run `diff`.
 
 - If something new appeared, you caused it. Fix it and check again.
 - Fixing one problem can uncover another. Two or three rounds is normal.
@@ -77,4 +80,4 @@ Show the table that `diff` printed as it is. Then, briefly:
 2. What you changed, by file
 3. What you left and why
 
-The score is this tool's own rubric. Don't promise rankings, traffic or a date when Google will notice. Stop the local server you started, and don't deploy unless you're asked to.
+The score is this tool's own rubric. Don't promise rankings, traffic or a date when Google will notice. Don't deploy unless you're asked to.
