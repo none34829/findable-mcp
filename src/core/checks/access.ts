@@ -195,7 +195,7 @@ const noindex: Check = {
     const one = marked.length === 1;
     return fail(start ? 1 : marked.length / site.pages.length, {
       severity: start ? "blocker" : contradicted ? "high" : "medium",
-      title: start ? "This page tells search engines not to list it" : `${plural(marked.length, "page")} ${one ? "tells" : "tell"} search engines not to list ${one ? "it" : "them"}`,
+      title: `${plural(marked.length, "page")} ${one ? "tells" : "tell"} search engines not to list ${one ? "it" : "them"}${start && site.pages.length > 1 ? ", including the first one" : ""}`,
       pages: marked.map(({ page }) => page.url),
       evidence: marked.slice(0, 3).map(({ page, source }) => quoted("Found", source, page.url)),
       why: `A noindex tag takes the page out of Google and Bing.${contradicted && !start ? " At least one of these is also in the sitemap, which asks for the opposite." : ""}`,

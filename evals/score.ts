@@ -46,7 +46,7 @@ export function scoreSite(truth: Truth, report: Report, origin: string): SiteSco
     site: truth.site,
     found: truth.planted.filter(covers),
     missed: truth.planted.filter((planted) => !covers(planted)),
-    falseAlarms: findings.flatMap(({ check, title, pages }) => {
+    falseAlarms: findings.flatMap(({ check, title, pages }): SiteScore["falseAlarms"] => {
       const known = expected(check);
       if (known.length === 0) return [{ check, title, page: null }];
       const allowed = known.flatMap((planted) => planted.pages);

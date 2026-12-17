@@ -233,10 +233,16 @@ class Crawler {
     for (const entry of listed) this.learnLiveHostFrom(entry);
     const candidates = listed.length > 0 ? listed.slice(0, 2) : [`${this.origin}/sitemap.xml`, `${this.origin}/sitemap_index.xml`];
     let invalid: SitemapState | null = null;
+    let unseen: string | null = null;
     for (const candidate of candidates) {
       const url = this.toLocal(candidate);
+      if (!(await this.robotsAllow(new URL(url)))) {
+        unseen = "robots.txt keeps this tool from opening the sitemap.";
+        continue;
+      }
       const resource = await this.tryGet(url, { accept: "application/xml,text/xml,*/*;q=0.5", maxBytes: 5_000_000 });
       if (!resource || resource.status >= 400) {
+        if (!resource && listed.length === 0) unseen = "The sitemap's address didn't answer.";
         if (listed.length > 0) invalid ??= { state: "invalid", url, problem: `robots.txt points to it, but it answers ${resource?.status ?? "nothing"}.`, urls: [] };
         continue;
       }
@@ -258,12 +264,15 @@ class Crawler {
       if (urls[0]) this.learnLiveHostFrom(urls[0]);
       return { state: "found", url, urls };
     }
+    // "There is no sitemap" is only true if every address was asked and said so.
+    if (!invalid && unseen) return { state: "not_checked", url: null, problem: unseen, urls: [] };
     return invalid ?? { state: "missing", url: null, urls: [] };
   }
 
   private async readLlms(): Promise<SiteFacts["llms"]> {
     const resource = await this.tryGet(`${this.origin}/llms.txt`, { accept: "text/plain,text/markdown,*/*;q=0.5", maxBytes: 200_000 });
-    if (!resource || resource.status >= 400) return { state: "missing" };
+    if (!resource) return { state: "not_checked", problem: "The file's address couldn't be opened." };
+    if (resource.status >= 400) return { state: "missing" };
     const text = decodeText(resource).trim();
     if (looksLikeHtml(resource.headers["content-type"] ?? "", resource.body)) return { state: "missing" };
     if (!/^#\s+\S/m.test(text)) return { state: "invalid", problem: "It has no '# Title' line, which the format requires." };
@@ -410,8 +419,7 @@ class Crawler {
     }
     await eachLimit([...images].slice(0, 4), 2, async (url) => {
       try {
-        const sameSite = new URL(url).origin === this.origin;
-        if (sameSite && !(await this.robotsAllow(new URL(url)))) return;
+        if (!(await this.robotsAllow(new URL(url)))) return;
         const resource = await this.fetcher.fetch(url, { signal: this.options.signal, accept: "image/*,*/*;q=0.5", maxBytes: 4_096, timeoutMs: 8_000 });
         facts.previewImages.set(url, { status: resource.status, contentType: resource.headers["content-type"] ?? "" });
       } catch (error) {

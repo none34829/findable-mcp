@@ -18,7 +18,7 @@ const DOCS = {
 /** Below this many words, an app shell has nothing for a reader without JavaScript. */
 const EMPTY_PAGE_WORDS = 50;
 /** Titles that ship with a framework or a template and were never changed. */
-const PLACEHOLDER_TITLE = /^(home ?page|home|index|untitled( document| page)?|document|new page|my (site|website|blog|app)|(vite|react|next|nuxt|svelte|angular|astro)([ .+]?(js|ts|react|vue|kit))*( ?app| project)?|create next app|just another wordpress site|coming soon|test)$/i;
+const PLACEHOLDER_TITLE = /^(home ?page|home|index|untitled( document| page)?|document|new page|my (site|website|blog|app)|(vite|react|next|nuxt|svelte|angular|astro)( ?[.+]? ?(js|ts|react|vue|svelte|kit))*( ?app| project)?|create next app|just another wordpress site|coming soon|test)$/i;
 
 /** Runs one yes/no question on every page and turns the failures into one finding. */
 function perPage(site: SiteFacts, isBad: (page: PageFacts) => boolean, describe: (bad: PageFacts[]) => Extract<Outcome, { kind: "fail" }>["findings"][number]): Outcome {
@@ -99,14 +99,18 @@ const title: Check = {
   },
 };
 
-/** Groups different pages that share one value. Pages that name the same canonical are one page. */
+/**
+ * Groups different pages that share one value. Two addresses with the same
+ * canonical and the same title are one page. The title has to match as well,
+ * because a wrong canonical would otherwise hide every duplicate behind it.
+ */
 function shared(pages: PageFacts[], read: (page: PageFacts) => string | null): PageFacts[][] {
   const groups = new Map<string, Map<string, PageFacts>>();
   for (const page of pages) {
     const value = read(page)?.toLowerCase();
     if (!value) continue;
     const group = groups.get(value) ?? new Map<string, PageFacts>();
-    const identity = page.canonicals[0] && new Set(page.canonicals).size === 1 ? page.canonicals[0] : page.url;
+    const identity = page.canonicals[0] && new Set(page.canonicals).size === 1 ? `${page.canonicals[0]}|${page.title}|${page.h1s[0] ?? ""}` : page.url;
     if (!group.has(identity)) group.set(identity, page);
     groups.set(value, group);
   }

@@ -43,6 +43,8 @@ export function readPage(html: string, url: string, meta: { status: number; xRob
   // parse5, the HTML standard's own algorithm: a stray tag in <head> moves the
   // rest of the head into the body here exactly as it does in a browser.
   const $ = load(html);
+  // What's inside <template> isn't part of the page until a script uses it.
+  $("template").remove();
   // <title> inside an inline SVG is a label for a drawing, not the page title.
   const titles = $("title").filter((_, element) => $(element).closest("svg").length === 0);
   const base = resolve($("base[href]").first().attr("href") ?? "", url) ?? url;
@@ -185,10 +187,13 @@ export function noindexSource(page: Pick<PageFacts, "robotsMeta" | "xRobotsTag">
   for (const { name, content } of page.robotsMeta) {
     if (/(^|[\s,])(noindex|none)([\s,]|$)/i.test(content)) return `<meta name="${name}" content="${content}">`;
   }
-  // "googlebot: noindex" or plain "noindex"; "otherbot: noindex" isn't about search.
+  // A bot's name applies to every rule after it, so in "otherbot: nofollow,
+  // noindex" the noindex isn't about search. max-snippet and the like also use a colon.
+  let bot = "";
   for (const part of (page.xRobotsTag ?? "").split(",")) {
-    const match = /^\s*(?:([a-z-]+)\s*:\s*)?(noindex|none)\s*$/i.exec(part);
-    if (match && (!match[1] || /^(googlebot|bingbot)$/i.test(match[1]))) return `X-Robots-Tag: ${page.xRobotsTag}`;
+    const [, name, value = ""] = /^\s*(?:([a-z][\w-]*)\s*:(?!\s*-?\d))?\s*(.*?)\s*$/i.exec(part) ?? [];
+    if (name && !/^(max-|unavailable_after)/i.test(name)) bot = name;
+    if (/^(noindex|none)$/i.test(value) && (!bot || /^(googlebot|bingbot)$/i.test(bot))) return `X-Robots-Tag: ${page.xRobotsTag}`;
   }
   return null;
 }

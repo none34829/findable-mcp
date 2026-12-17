@@ -24,7 +24,7 @@ const sitemap: Check = {
   title: "There is a sitemap and it can be read",
   run(site) {
     const { state, url, problem } = site.sitemap;
-    if (state === "not_checked") return skip("Only checked when the whole site is.");
+    if (state === "not_checked") return skip(problem ?? "Only checked when the whole site is.");
     if (state === "found") return pass;
     if (state === "invalid") {
       return fail(1, {

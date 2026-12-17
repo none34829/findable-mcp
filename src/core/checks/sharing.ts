@@ -59,14 +59,13 @@ const structuredData: Check = {
     const first = site.pages[0] as PageFacts;
     if (first.jsonLd.length > 0 || first.hasMicrodata) return pass;
     const elsewhere = site.pages.some((page) => page.jsonLd.length > 0 || page.hasMicrodata);
-    const name = first.openGraph["og:site_name"] || "Your business name";
     return fail(elsewhere ? 0.5 : 1, {
       severity: elsewhere ? "low" : "medium",
       title: elsewhere ? "The first page has no structured data, though other pages do" : "The site has no structured data",
       pages: [first.url],
       evidence: [measured("Looked for", `JSON-LD and microdata on ${plural(site.pages.length, "page")}`, first.url)],
       why: "Structured data states the name, logo, address and opening hours in a form that can't be misread, and it makes pages eligible for richer Google results. Google says it isn't needed for its AI answers, so treat it as clarity, not a trick.",
-      fix: `Add an Organization block to the first page (use LocalBusiness if customers visit you). Start from: <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: name.replace(/[<>]/g, ""), url: `${site.origin}/`, logo: `${site.origin}/logo.png` })}</script>`,
+      fix: `Add an Organization block to the first page (use LocalBusiness if customers visit you). Start from: <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Your business name", url: `${site.origin}/`, logo: `${site.origin}/logo.png` })}</script>`,
       learnMore: DOCS.organization,
     });
   },
@@ -187,7 +186,7 @@ const previewImage: Check = {
         pages: relative.map(({ url }) => url),
         evidence: [quoted("og:image", relative[0].openGraph["og:image"] ?? "", relative[0].url)],
         why: "Link previews are built away from your site, where an address without a domain leads nowhere. Many apps will show no picture.",
-        fix: `Use the full address, for example ${absolute(relative[0].openGraph["og:image"] ?? "", relative[0].url) ?? `${site.origin}/preview.jpg`}`,
+        fix: `Use the full address, starting with ${site.origin}/`,
         learnMore: DOCS.openGraph,
       });
     }
@@ -207,7 +206,7 @@ const previewImage: Check = {
         learnMore: DOCS.openGraph,
       });
     }
-    if (findings.length === 0) return pass;
+    if (findings.length === 0) return withImage.some((page) => resultFor(site, page)) ? pass : skip("The preview images couldn't be opened.");
     return fail(new Set([...relative, ...dead]).size / withImage.length, ...findings);
   },
 };
@@ -226,7 +225,7 @@ const llmsTxt: Check = {
   title: "There is an llms.txt (optional, not scored)",
   run(site) {
     const { state, problem } = site.llms;
-    if (state === "not_checked") return skip("Only checked when the whole site is.");
+    if (state === "not_checked") return skip(problem ?? "Only checked when the whole site is.");
     if (state === "found") return pass;
     const file = `${site.origin}/llms.txt`;
     if (state === "invalid") {

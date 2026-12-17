@@ -1,0 +1,437 @@
+{
+  "planted": 51,
+  "found": 41,
+  "missed": 10,
+  "false_alarms": 0,
+  "sites": [
+    {
+      "site": "bakery",
+      "found": [
+        {
+          "problem": "robots.txt shuts out ChatGPT search and Perplexity",
+          "check": "ai-robots",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "The sitemap lists a page that was deleted",
+          "check": "sitemap-urls",
+          "pages": [
+            "/classes/sourdough"
+          ]
+        },
+        {
+          "problem": "The sitemap lists an address that now redirects",
+          "check": "sitemap-urls",
+          "pages": [
+            "/shop"
+          ]
+        },
+        {
+          "problem": "Two cake pages name /cakes as their original",
+          "check": "canonical",
+          "pages": [
+            "/celebration-cakes",
+            "/wedding-cakes"
+          ]
+        },
+        {
+          "problem": "The wedding page still has the noindex from when it was a draft",
+          "check": "noindex",
+          "pages": [
+            "/wedding-cakes"
+          ]
+        },
+        {
+          "problem": "The footer links to an allergen guide that doesn't exist",
+          "check": "broken-links",
+          "pages": [
+            "/",
+            "/menu",
+            "/bread",
+            "/cakes",
+            "/celebration-cakes",
+            "/wedding-cakes",
+            "/classes",
+            "/visit",
+            "/contact"
+          ],
+          "mentions": "/allergens"
+        },
+        {
+          "problem": "The classes page links to a deleted page",
+          "check": "broken-links",
+          "pages": [
+            "/classes"
+          ],
+          "mentions": "/classes/sourdough"
+        },
+        {
+          "problem": "The visit page shows the template's placeholder title",
+          "check": "title",
+          "pages": [
+            "/visit"
+          ]
+        },
+        {
+          "problem": "The gift card page has an empty title",
+          "check": "title",
+          "pages": [
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "Two different pages have the same title",
+          "check": "title-unique",
+          "pages": [
+            "/menu",
+            "/bread"
+          ]
+        },
+        {
+          "problem": "One title is far too long to show in full",
+          "check": "title-length",
+          "pages": [
+            "/celebration-cakes"
+          ]
+        },
+        {
+          "problem": "Three pages have no description",
+          "check": "description",
+          "pages": [
+            "/classes",
+            "/visit",
+            "/contact"
+          ]
+        },
+        {
+          "problem": "Two pages share a description",
+          "check": "description-unique",
+          "pages": [
+            "/cakes",
+            "/celebration-cakes"
+          ]
+        },
+        {
+          "problem": "The menu's headline is a styled div, not a heading",
+          "check": "main-heading",
+          "pages": [
+            "/menu"
+          ]
+        },
+        {
+          "problem": "Two pictures have no alt attribute",
+          "check": "image-alt",
+          "pages": [
+            "/bread",
+            "/cakes"
+          ]
+        },
+        {
+          "problem": "The old gift card page isn't set up for phones",
+          "check": "viewport",
+          "pages": [
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "The old gift card page doesn't say its language",
+          "check": "language",
+          "pages": [
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "The old gift card page has no canonical tag",
+          "check": "canonical-present",
+          "pages": [
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "A trailing comma breaks the business's structured data",
+          "check": "structured-data-valid",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "The class is marked up as an event with no location",
+          "check": "structured-data-complete",
+          "pages": [
+            "/classes"
+          ]
+        },
+        {
+          "problem": "Most pages have no preview image for shared links",
+          "check": "share-preview",
+          "pages": [
+            "/menu",
+            "/bread",
+            "/cakes",
+            "/celebration-cakes",
+            "/wedding-cakes",
+            "/classes",
+            "/visit",
+            "/contact",
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "The first page's preview image was never uploaded",
+          "check": "preview-image",
+          "pages": [
+            "/"
+          ]
+        }
+      ],
+      "missed": [
+        {
+          "problem": "A script adds noindex to the gift card page after it loads",
+          "check": "noindex",
+          "pages": [
+            "/gift-cards"
+          ]
+        },
+        {
+          "problem": "The Christmas page isn't linked from anywhere or in the sitemap",
+          "check": null,
+          "pages": [
+            "/christmas"
+          ]
+        },
+        {
+          "problem": "Opening hours exist only inside a picture",
+          "check": null,
+          "pages": [
+            "/visit"
+          ]
+        },
+        {
+          "problem": "The bread page's description belongs to a dentist",
+          "check": null,
+          "pages": [
+            "/bread"
+          ]
+        },
+        {
+          "problem": "A link to another site is dead",
+          "check": null,
+          "pages": [
+            "/contact"
+          ]
+        },
+        {
+          "problem": "A picture on the bread page doesn't load",
+          "check": null,
+          "pages": [
+            "/bread"
+          ]
+        }
+      ],
+      "falseAlarms": [],
+      "score": 76
+    },
+    {
+      "site": "app",
+      "found": [
+        {
+          "problem": "The page is empty until JavaScript runs",
+          "check": "server-text",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "The title is still the build tool's default",
+          "check": "title",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "There is no description",
+          "check": "description",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "There is no canonical tag",
+          "check": "canonical-present",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "There is no sitemap",
+          "check": "sitemap",
+          "pages": []
+        },
+        {
+          "problem": "Made-up addresses answer 200",
+          "check": "missing-pages",
+          "pages": [
+            "*"
+          ]
+        },
+        {
+          "problem": "There is no structured data",
+          "check": "structured-data",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "Shared links show no preview",
+          "check": "share-preview",
+          "pages": [
+            "/"
+          ]
+        }
+      ],
+      "missed": [
+        {
+          "problem": "Pictures drawn by the script have no alt text",
+          "check": "image-alt",
+          "pages": [
+            "/"
+          ]
+        }
+      ],
+      "falseAlarms": [],
+      "score": 35
+    },
+    {
+      "site": "locked",
+      "found": [
+        {
+          "problem": "robots.txt blocks Google and Bing from everything",
+          "check": "search-robots",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "robots.txt blocks every AI search crawler",
+          "check": "ai-robots",
+          "pages": [
+            "/"
+          ]
+        }
+      ],
+      "missed": [
+        {
+          "problem": "The first page has no description",
+          "check": "description",
+          "pages": [
+            "/"
+          ]
+        }
+      ],
+      "falseAlarms": [],
+      "score": null
+    },
+    {
+      "site": "outage",
+      "found": [
+        {
+          "problem": "robots.txt fails with a server error",
+          "check": "robots-readable",
+          "pages": []
+        }
+      ],
+      "missed": [],
+      "falseAlarms": [],
+      "score": null
+    },
+    {
+      "site": "moved",
+      "found": [
+        {
+          "problem": "Opening the address takes three redirects",
+          "check": "redirects",
+          "pages": [
+            "/"
+          ]
+        },
+        {
+          "problem": "Two pages' canonicals still point to the old domain",
+          "check": "canonical",
+          "pages": [
+            "/tours",
+            "/lessons"
+          ]
+        },
+        {
+          "problem": "A server header keeps the hire page out of search",
+          "check": "noindex",
+          "pages": [
+            "/hire"
+          ]
+        },
+        {
+          "problem": "robots.txt blocks a page that the sitemap lists",
+          "check": "search-robots",
+          "pages": [
+            "/prices"
+          ]
+        },
+        {
+          "problem": "A photo pasted into the HTML pushes a page over 2 MB",
+          "check": "page-size",
+          "pages": [
+            "/gallery"
+          ]
+        },
+        {
+          "problem": "A product has no price, review or rating in its structured data",
+          "check": "structured-data-complete",
+          "pages": [
+            "/hire"
+          ]
+        },
+        {
+          "problem": "The preview image address has no domain",
+          "check": "preview-image",
+          "pages": [
+            "/start"
+          ]
+        },
+        {
+          "problem": "The lessons page's main heading is empty",
+          "check": "main-heading",
+          "pages": [
+            "/lessons"
+          ]
+        }
+      ],
+      "missed": [
+        {
+          "problem": "The text after the pasted photo is never read by Google",
+          "check": null,
+          "pages": [
+            "/gallery"
+          ]
+        },
+        {
+          "problem": "The tours page gives last year's dates",
+          "check": null,
+          "pages": [
+            "/tours"
+          ]
+        }
+      ],
+      "falseAlarms": [],
+      "score": 88
+    },
+    {
+      "site": "guesthouse",
+      "found": [],
+      "missed": [],
+      "falseAlarms": [],
+      "score": 100
+    }
+  ]
+}
