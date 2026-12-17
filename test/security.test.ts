@@ -131,6 +131,14 @@ describe("connections", () => {
     expect(calls).toBe(1);
   });
 
+  it("looks at who answered before sending anything, even if every earlier check was wrong", async () => {
+    const target = await server((_, response) => response.end("secret"));
+    const inner = fetcher(HOSTED_POLICY) as unknown as { request: (url: URL, options: object, signal: AbortSignal, policy: typeof HOSTED_POLICY) => Promise<unknown> };
+    await expect(inner.request(new URL(target.origin), {}, AbortSignal.timeout(2_000), HOSTED_POLICY)).rejects.toMatchObject({ code: "blocked_address" });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(target.hits).toEqual([]);
+  });
+
   it.each(["http://169.254.169.254/latest/meta-data/", "http://10.0.0.1/", "http://[fd00:ec2::254]/", "file:///etc/passwd", "http://metadata.google.internal/"])(
     "re-checks every redirect: %s",
     async (location) => {

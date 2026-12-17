@@ -55,6 +55,6 @@ if (process.argv.includes("--check")) {
     process.exit(1);
   }
 } else {
-  await writeFile(results, `${JSON.stringify({ planted, found, missed, false_alarms: alarms, sites: scores.map(({ seconds: _, ...score }) => score) }, null, 2)}\n`);
+  await writeFile(results, `${JSON.stringify({ planted, found, missed, false_alarms: alarms, sites: scores.map(({ site, found: caught, missed: not, falseAlarms, score }) => ({ site, found: caught, missed: not, falseAlarms, score })) }, null, 2)}\n`);
   await writeFile(here("results/planted.md"), markdown);
 }

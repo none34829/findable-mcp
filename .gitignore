@@ -7,3 +7,4 @@ coverage/
 evals/.cache/
 test-results/
 tmp/
+.vitest/
