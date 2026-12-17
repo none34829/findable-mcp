@@ -1,1 +1,133 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Findable: a site check for Claude and ChatGPT</title></head><body><h1>Findable</h1><p>An MCP server that checks what stops a website being found. Address: https://findable-mcp.vercel.app/mcp</p></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Findable: a website check for Claude and ChatGPT</title>
+    <meta name="description" content="Ask Claude or ChatGPT why a website isn't being found. Findable reads its pages, shows the evidence for each problem and says how to fix it. Free and open source." />
+    <link rel="canonical" href="https://findable-mcp.vercel.app/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <meta property="og:title" content="Find out why your site isn't being found" />
+    <meta property="og:description" content="A website check you can run from inside Claude or ChatGPT." />
+    <meta property="og:image" content="https://findable-mcp.vercel.app/og.png" />
+    <meta property="og:url" content="https://findable-mcp.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "@id": "https://findable-mcp.vercel.app/#site", "name": "Findable", "url": "https://findable-mcp.vercel.app/", "publisher": { "@id": "https://forgeandfeed.com/#organization" } },
+          { "@type": "Organization", "@id": "https://forgeandfeed.com/#organization", "name": "Forge & Feed", "url": "https://forgeandfeed.com/" },
+          { "@type": "SoftwareSourceCode", "name": "Findable", "description": "MCP server and Claude Skill that check what stops a website being found", "codeRepository": "https://github.com/none34829/findable-mcp", "programmingLanguage": "TypeScript", "license": "https://opensource.org/license/mit" }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top wrap">
+      <strong>Findable</strong>
+      <a href="https://github.com/none34829/findable-mcp">Source on GitHub</a>
+    </header>
+    <main>
+      <div class="hero wrap">
+        <h1>Find out why your site isn't being found</h1>
+        <p>Ask Claude or ChatGPT to check a website. Findable reads its pages the way a crawler does, shows the evidence for each problem, and says how to fix it.</p>
+      </div>
+
+      <div class="wrap">
+        <div class="proof">
+          <div class="file">/robots.txt</div>
+          <div><code>User-agent: <mark>OAI-SearchBot</mark></code><span>ChatGPT search is told to stay out.</span></div>
+          <div><code>Disallow: /</code></div>
+          <div class="file">/wedding-cakes</div>
+          <div><code>&lt;title&gt;Wedding cakes in Thornby | Larkspur Bakery&lt;/title&gt;</code></div>
+          <div><code>&lt;meta name="robots" content="<mark>noindex</mark>"&gt;</code><span>Google is told not to list this page. The sitemap asks it to.</span></div>
+          <div><code>&lt;link rel="canonical" href="https://larkspurbakery.example<mark>/cakes</mark>"&gt;</code><span>It names another page as the original.</span></div>
+          <div class="file">/</div>
+          <div><code>"openingHours": ["Tu-Fr 07:30-16:00", "Sa-Sa 08:00-14:00"<mark>,</mark>]</code><span>One comma too many, so the whole block is ignored.</span></div>
+          <div class="file">/menu</div>
+          <div><code>&lt;div class="<mark>headline</mark>"&gt;On the counter this week&lt;/div&gt;</code><span>Looks like a heading, but isn't one.</span></div>
+        </div>
+        <p class="caption">From the sample bakery site in the repository. Findable reports all five.</p>
+      </div>
+
+      <section class="wrap" id="add">
+        <h2>Add it</h2>
+        <div class="ways">
+          <div>
+            <h3>Claude on the web or desktop</h3>
+            <div>
+              <div class="copy"><code>https://findable-mcp.vercel.app/mcp</code><button type="button" data-copy="https://findable-mcp.vercel.app/mcp">Copy</button></div>
+              <p>Open your <a href="https://claude.ai/customize/connectors">connectors page</a>, press Add, then "Add custom connector", and paste the address. There's no sign-in. It works on the free plan.</p>
+            </div>
+          </div>
+          <div>
+            <h3>Claude Code</h3>
+            <div>
+              <div class="copy"><code>claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp</code><button type="button" data-copy="claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp">Copy</button></div>
+              <p>To have Claude fix the problems in your code as well, <a href="https://github.com/none34829/findable-mcp#fix-it-in-your-code">install the plugin</a>.</p>
+            </div>
+          </div>
+          <div>
+            <h3>ChatGPT</h3>
+            <div><p>On the web, open Plugins, press the plus, choose "Add custom MCP server" and paste the same address. It needs no authentication.</p></div>
+          </div>
+        </div>
+        <p class="caption">Then ask: "Check example.com and tell me what's stopping it being found."</p>
+      </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>The answer stays in the chat</h2>
+          <p>You get a short answer with the worst problems first. Open one to see the line it came from and what to change.</p>
+          <p>Where the app can show it, there's a report card too. Everything also works as plain text.</p>
+          <p>The score is Findable's own. It isn't a Google number, and it doesn't predict rankings or traffic.</p>
+        </div>
+        <picture>
+          <source media="(max-width: 46rem)" srcset="/card-phone.png" width="634" height="1682" />
+          <img src="/card.png" width="1408" height="1266" alt="Report card for the sample bakery site. It scores 76 out of 100 and lists four serious problems, starting with a page that tells search engines not to list it." />
+        </picture>
+      </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>How often it's right</h2>
+          <p>We planted 51 problems in six small sites, including ones it can't see, and wrote the answers down before running it. Then we compared it with Google's Lighthouse on real pages.</p>
+          <p><a href="https://github.com/none34829/findable-mcp/tree/main/evals">Every miss is listed in the repository.</a></p>
+        </div>
+        <table>
+          <tbody>
+            <tr><th scope="row">Planted problems found</th><td>41 of 51</td></tr>
+            <tr><th scope="row">False alarms on those sites</th><td>0</td></tr>
+            <tr><th scope="row">Same answer as Lighthouse, 23 real pages</th><td>117 of 118</td></tr>
+            <tr><th scope="row">Typical time to check one page</th><td>1.5 s</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="wrap">
+        <h2>What it can't tell you</h2>
+        <ul>
+          <li>Where you rank, how much traffic you get, or whether an assistant will quote you.</li>
+          <li>Anything that only appears after JavaScript runs. That's on purpose: the main AI crawlers don't run it either.</li>
+          <li>Whether your text is any good, or whether a description belongs to the page it's on.</li>
+          <li>Pages behind a login, or pages your robots.txt asks tools to leave alone.</li>
+        </ul>
+      </section>
+    </main>
+    <footer>
+      <p class="wrap">Built by <a href="https://forgeandfeed.com">Forge &amp; Feed</a> with Claude Code. MIT licence. <a href="/privacy">What it stores</a></p>
+    </footer>
+    <script>
+      for (const button of document.querySelectorAll("[data-copy]")) {
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          button.textContent = "Copied";
+          setTimeout(() => (button.textContent = "Copy"), 1600);
+        });
+      }
+    </script>
+  </body>
+</html>

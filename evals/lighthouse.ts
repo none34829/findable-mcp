@@ -81,7 +81,7 @@ async function lighthouse(url: string): Promise<Record<string, Audit>> {
 }
 
 await mkdir(cache, { recursive: true });
-const rows = new Map(SAME_QUESTION.map(({ question }) => [question, { agree: 0, onlyOurs: [] as string[], onlyTheirs: [] as string[], skipped: 0 }]));
+const rows = new Map(SAME_QUESTION.map(({ question }) => [question, { bothPass: 0, bothFail: 0, onlyOurs: [] as string[], onlyTheirs: [] as string[], skipped: 0 }]));
 const seconds: number[] = [];
 const unread: string[] = [];
 
@@ -103,7 +103,7 @@ for (const url of PAGES) {
     const mine = ours(report);
     if (!row) continue;
     if (score === null || mine === null) row.skipped += 1;
-    else if ((score === 1) === (mine === "pass")) row.agree += 1;
+    else if ((score === 1) === (mine === "pass")) row[mine === "pass" ? "bothPass" : "bothFail"] += 1;
     else if (mine === "fail") row.onlyOurs.push(url);
     else row.onlyTheirs.push(url);
   }
@@ -111,14 +111,14 @@ for (const url of PAGES) {
 }
 
 const all = [...rows.values()];
-const agree = all.reduce((sum, row) => sum + row.agree, 0);
+const agree = all.reduce((sum, row) => sum + row.bothPass + row.bothFail, 0);
 const disagree = all.reduce((sum, row) => sum + row.onlyOurs.length + row.onlyTheirs.length, 0);
 const sorted = [...seconds].sort((a, b) => a - b);
 const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
 const markdown = [
-  "| Question | Same answer | Only Findable says it fails | Only Lighthouse says it fails | Not comparable |",
-  "| --- | ---: | ---: | ---: | ---: |",
-  ...[...rows].map(([question, row]) => `| ${question} | ${row.agree} | ${row.onlyOurs.length} | ${row.onlyTheirs.length} | ${row.skipped} |`),
+  "| Question | Both say fine | Both say it fails | Only Findable says it fails | Only Lighthouse says it fails | Not comparable |",
+  "| --- | ---: | ---: | ---: | ---: | ---: |",
+  ...[...rows].map(([question, row]) => `| ${question} | ${row.bothPass} | ${row.bothFail} | ${row.onlyOurs.length} | ${row.onlyTheirs.length} | ${row.skipped} |`),
   "",
   `${agree} of ${agree + disagree} answers agree, on ${PAGES.length - unread.length} pages. One page took Findable ${median.toFixed(1)} seconds (median, slowest ${(sorted.at(-1) ?? 0).toFixed(1)}).`,
   "",

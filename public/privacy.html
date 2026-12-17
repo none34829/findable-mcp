@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What Findable stores</title>
+    <meta name="description" content="What the hosted Findable server keeps, for how long, and who can see a report." />
+    <link rel="canonical" href="https://findable-mcp.vercel.app/privacy" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <meta property="og:title" content="What Findable stores" />
+    <meta property="og:image" content="https://findable-mcp.vercel.app/og.png" />
+  </head>
+  <body>
+    <header class="top wrap"><strong><a href="/">Findable</a></strong></header>
+    <main class="wrap">
+      <h1>What it stores</h1>
+      <section>
+        <h2>On the hosted server</h2>
+        <ul>
+          <li><b>Reports</b>, for about an hour, so you can ask for more detail. Anyone with the report's ID can read it. The ID is random and can't be guessed.</li>
+          <li><b>A count of checks per internet address</b>, for ten minutes, to stop abuse.</li>
+          <li><b>Ordinary request logs</b> kept by Vercel, which hosts it.</li>
+        </ul>
+        <p>There are no accounts, cookies or analytics. It never sees your conversation, only the address you ask it to check. Nothing is sold or shared.</p>
+      </section>
+      <section>
+        <h2>On the sites it checks</h2>
+        <p>It names itself in every request as <code>FindableSiteCheck</code>, follows robots.txt, and reads at most 25 pages. To keep it out of your site, add this to robots.txt:</p>
+        <pre>User-agent: FindableSiteCheck
+Disallow: /</pre>
+      </section>
+      <section>
+        <h2>Run it yourself</h2>
+        <p>The <a href="https://github.com/none34829/findable-mcp">source is on GitHub</a>. Run locally, nothing goes through our server. For questions, <a href="https://github.com/none34829/findable-mcp/issues">open an issue</a>.</p>
+      </section>
+    </main>
+    <footer><p class="wrap">Built by <a href="https://forgeandfeed.com">Forge &amp; Feed</a></p></footer>
+  </body>
+</html>

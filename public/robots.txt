@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://findable-mcp.vercel.app/sitemap.xml

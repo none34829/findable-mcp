@@ -37,7 +37,7 @@ const REQUIRED: Record<string, { fields: Requirement[]; doc: string }> = {
   Recipe: { fields: ["name", "image"], doc: `${GOOGLE}/recipe` },
   VideoObject: { fields: ["name", "thumbnailUrl", "uploadDate"], doc: `${GOOGLE}/video` },
   BreadcrumbList: { fields: ["itemListElement"], doc: `${GOOGLE}/breadcrumb` },
-  SoftwareApplication: { fields: ["name", "offers"], doc: `${GOOGLE}/software-app` },
+  SoftwareApplication: { fields: ["name", "offers", { anyOf: ["aggregateRating", "review"] }], doc: `${GOOGLE}/software-app` },
 };
 
 const typesOf = (node: Node) => [node["@type"]].flat().filter((type): type is string => typeof type === "string").map((type) => type.replace(/^https?:\/\/schema\.org\//, ""));
@@ -129,6 +129,7 @@ const structuredDataComplete: Check = {
       const kind = kinds.get(key) ?? { ...entry, pages: new Set<string>() };
       kinds.set(key, { ...kind, pages: kind.pages.add(entry.page) });
     }
+    const noReviews = found.some(({ absent }) => absent.some((field) => /aggregateRating|review/.test(field)));
     const noAddress = found.some(({ absent, doc }) => absent.includes("address") && doc.endsWith("/local-business"));
     return fail(found.length / examined, {
       severity: "medium",
@@ -136,7 +137,7 @@ const structuredDataComplete: Check = {
       pages: [...new Set(found.map(({ page }) => page))],
       evidence: [...kinds.values()].slice(0, 4).map(({ page, type, absent, pages }) => measured(type, `missing ${absent.join(", ")}, on ${plural(pages.size, "page")}`, page)),
       why: "Google lists these fields as required. Without them the page can't get the rich result that type is for.",
-      fix: `Add the missing fields with real values that also appear on the page.${noAddress ? " If customers don't visit you and there's no public address, change the type to Organization, which has no required fields." : ""}`,
+      fix: `Add the missing fields with real values that also appear on the page.${noAddress ? " If customers don't visit you and there's no public address, change the type to Organization, which has no required fields." : ""}${noReviews ? " Never make up a rating or review. Without real ones, leave the block as it is. It still describes the page, it just won't get the stars." : ""}`,
       learnMore: first.doc,
     });
   },
