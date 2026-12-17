@@ -123,7 +123,9 @@ export class JobRunner {
   }
 
   async find(id: string): Promise<Job> {
-    const job = /^r_[\w-]{22}$/.test(id) ? await this.options.store.get(id) : null;
+    const [, jobId, side] = /^(r_[\w-]{22})(?:\.(a|b))?$/.exec(id.trim()) ?? [];
+    const stored = jobId ? await this.options.store.get(jobId) : null;
+    const job = stored && side ? oneSide(stored, side as "a" | "b") : stored;
     if (!job) {
       throw new CheckError("report_not_found", "There's no report with that ID.", "Reports are kept for about an hour. Copy the ID exactly as given, or run the check again.");
     }
@@ -136,9 +138,16 @@ export class JobRunner {
   /** Resolves with the job as it was when asked. The run itself stops within a couple of seconds. */
   async cancel(id: string): Promise<Job> {
     const job = await this.find(id);
-    if (job.status === "running") await this.options.store.requestCancel(id);
+    if (job.status === "running") await this.options.store.requestCancel(job.id);
     return job;
   }
+}
+
+/** A comparison holds two full reports. Adding .a or .b to its ID opens one of them. */
+function oneSide(job: Job, side: "a" | "b"): Job | null {
+  if (job.status === "running") return job;
+  if (job.result?.kind !== "comparison") return null;
+  return { ...job, id: `${job.id}.${side}`, kind: "site", targets: job.targets.slice(side === "a" ? 0 : 1).slice(0, 1), result: { kind: "report", report: job.result[side] } };
 }
 
 export class MemoryJobStore implements JobStore {

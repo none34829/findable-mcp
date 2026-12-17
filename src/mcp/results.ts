@@ -33,7 +33,8 @@ const siteResult = z.object({
   notes: z.array(z.string()),
 });
 
-const briefProblem = z.object({ check: z.string(), title: z.string(), severity: z.string() });
+const briefProblem = z.object({ finding: z.string().describe("Its ID in that site's own report"), check: z.string(), title: z.string(), severity: z.string() });
+const comparedSite = z.object({ url: z.string(), score: z.number().int().nullable(), report_id: z.string().describe("Opens this site's full report with get_report") });
 
 export const resultSchema = z.object({
   status: z.enum(["done", "running", "cancelled"]).describe("running means: call get_report with report_id in a few seconds"),
@@ -42,8 +43,8 @@ export const resultSchema = z.object({
   report: siteResult.optional(),
   comparison: z
     .object({
-      a: z.object({ url: z.string(), score: z.number().int().nullable() }),
-      b: z.object({ url: z.string(), score: z.number().int().nullable() }),
+      a: comparedSite,
+      b: comparedSite,
       only_a_has: z.array(briefProblem),
       only_b_has: z.array(briefProblem),
       both_have: z.array(z.object({ check: z.string(), title: z.string() })),
@@ -69,10 +70,11 @@ export function jobResult(job: Job, options: ResultOptions): CallToolResult {
   }
   if (job.result.kind === "comparison") {
     const { a, b } = job.result;
+    if (options.finding) return errorText("report_not_found", "A comparison has no findings of its own.", `Ask for the finding in one site's report: ${job.id}.a for ${a.url}, or ${job.id}.b for ${b.url}.`);
     const { only_a, only_b, both } = compare(a, b);
     return respond(
       comparisonText(a, b, job.id),
-      { status: "done", report_id: job.id, comparison: { a: { url: a.url, score: a.score }, b: { url: b.url, score: b.score }, only_a_has: only_a, only_b_has: only_b, both_have: both } },
+      { status: "done", report_id: job.id, comparison: { a: { url: a.url, score: a.score, report_id: `${job.id}.a` }, b: { url: b.url, score: b.score, report_id: `${job.id}.b` }, only_a_has: only_a, only_b_has: only_b, both_have: both } },
       meta,
     );
   }

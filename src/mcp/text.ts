@@ -77,8 +77,8 @@ export function fullText(report: Report, id: string): string {
 }
 
 export interface Comparison {
-  only_a: { check: string; title: string; severity: string }[];
-  only_b: { check: string; title: string; severity: string }[];
+  only_a: { finding: string; check: string; title: string; severity: string }[];
+  only_b: { finding: string; check: string; title: string; severity: string }[];
   both: { check: string; title: string }[];
 }
 
@@ -89,7 +89,7 @@ export function compare(a: Report, b: Report): Comparison {
   // Only fair when the other side actually passed the check, not when it couldn't run there.
   const passedBy = (report: Report) => new Set(report.passed.map(({ check }) => check));
   const [okA, okB] = [passedBy(a), passedBy(b)];
-  const brief = ({ check, title, severity }: Finding) => ({ check, title, severity });
+  const brief = ({ id, check, title, severity }: Finding) => ({ finding: id, check, title, severity });
   return {
     only_a: [...inA.values()].reverse().filter(({ check }) => okB.has(check)).map(brief),
     only_b: [...inB.values()].reverse().filter(({ check }) => okA.has(check)).map(brief),
@@ -99,7 +99,7 @@ export function compare(a: Report, b: Report): Comparison {
 
 export function comparisonText(a: Report, b: Report, id: string): string {
   const { only_a, only_b, both } = compare(a, b);
-  const list = (items: { title: string; severity: string }[]) => (items.length === 0 ? "   none" : items.map(({ title, severity }) => `   [${severity}] ${title}`).join("\n"));
+  const list = (items: Comparison["only_a"]) => (items.length === 0 ? "   none" : items.map(({ finding, title, severity }) => `   ${finding} [${severity}] ${title}`).join("\n"));
   const rows = a.categories.map((category, index) => `   ${category.label}: ${category.score ?? "n/a"} vs ${b.categories[index]?.score ?? "n/a"}`);
   return [
     `A ${a.url}: ${scoreLine(a)} (${pageCount(a.pages.length)} read)`,
@@ -112,7 +112,8 @@ export function comparisonText(a: Report, b: Report, id: string): string {
     list(only_b),
     `Problems both have: ${both.length === 0 ? "none" : both.map(({ check }) => check).join(", ")}`,
     "",
-    `Report ID ${id}, kept for about an hour. This compares how findable each site is made to be. It doesn't measure rankings or traffic.`,
+    `Details: get_report with ${id}.a for A or ${id}.b for B, plus finding for one problem. Kept for about an hour.`,
+    `This compares how findable each site is made to be. It doesn't measure rankings or traffic.`,
   ].join("\n");
 }
 

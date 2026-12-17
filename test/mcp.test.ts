@@ -221,6 +221,26 @@ describe("compare_sites", () => {
     expect(comparison?.both_have.map(({ check }) => check)).toContain("description");
     expect(text(result)).toContain("Problems only B has:");
   });
+
+  it("opens each site's own report, down to one finding", async () => {
+    const [a, b] = [await site({ title: "Shop A" }), await site({ title: "&nbsp;" })];
+    const client = await connect(endpoint());
+    const get = (args: Record<string, string>) => client.callTool({ name: "get_report", arguments: args });
+    const { comparison, report_id } = structured(await client.callTool({ name: "compare_sites", arguments: { url_a: a.origin, url_b: b.origin } }));
+
+    const full = structured(await get({ report_id: comparison?.a.report_id ?? "", detail: "full" }));
+    expect(full.report?.url).toBe(`${a.origin}/`);
+    const problem = comparison?.only_b_has.find(({ check }) => check === "title");
+    const { report } = structured(await get({ report_id: comparison?.b.report_id ?? "", finding: problem?.finding ?? "" }));
+    expect(report?.url).toBe(`${b.origin}/`);
+    expect(report?.findings).toMatchObject([{ id: problem?.finding, title: problem?.title }]);
+
+    const unclear = await get({ report_id, finding: "F1" });
+    expect(unclear.isError).toBe(true);
+    expect(text(unclear)).toContain(`${report_id}.b`);
+    const single = structured(await client.callTool({ name: "check_page", arguments: { url: a.origin } }));
+    expect((await get({ report_id: `${single.report_id}.a` })).isError).toBe(true);
+  });
 });
 
 describe("untrusted text", () => {
