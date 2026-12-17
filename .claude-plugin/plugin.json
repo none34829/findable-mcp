@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "findable",
+  "version": "0.1.0",
+  "description": "Checks what stops a website being found on Google and quoted by AI assistants, and fixes it in the code. Adds the Findable MCP server and a skill.",
+  "author": { "name": "Forge & Feed", "url": "https://forgeandfeed.com" },
+  "homepage": "https://findable-mcp.vercel.app",
+  "repository": "https://github.com/none34829/findable-mcp",
+  "license": "MIT",
+  "keywords": ["seo", "ai-search", "website", "mcp", "accessibility"],
+  "mcpServers": {
+    "findable": { "type": "http", "url": "https://findable-mcp.vercel.app/mcp" }
+  }
+}

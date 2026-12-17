@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "forge-and-feed",
+  "owner": { "name": "Forge & Feed", "url": "https://forgeandfeed.com" },
+  "metadata": { "description": "Tools from Forge & Feed" },
+  "plugins": [
+    {
+      "name": "findable",
+      "source": "./",
+      "description": "Check what stops a website being found, and fix it in the code"
+    }
+  ]
+}
