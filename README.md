@@ -156,4 +156,4 @@ npm run preview        # the card in a small MCP Apps host, at localhost:3344
 npm run smoke -- http://localhost:3333/mcp   # with `npm run dev` running
 ```
 
-Built by [Forge & Feed](https://forgeandfeed.com) with Claude Code. [MIT](LICENSE).
+Built by [Forge & Feed](https://forgeandfeed.com). [MIT](LICENSE).
