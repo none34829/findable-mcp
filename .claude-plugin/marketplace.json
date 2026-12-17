@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "findable",
-      "source": "./",
+      "source": "./plugin",
       "description": "Check what stops a website being found, and fix it in the code"
     }
   ]

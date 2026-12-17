@@ -204,6 +204,7 @@ describe("get_report", () => {
     expect(structured(summary).report?.findings.every(({ pages }) => pages.length <= 1)).toBe(true);
     const one = await client.callTool({ name: "get_report", arguments: { report_id, finding: "f1" } });
     expect(structured(one).report?.findings.map(({ id }) => id)).toEqual(["F1"]);
+    expect(structured(one).report?.categories.map(({ id }) => id)).toContain(structured(one).report?.findings[0]?.category);
     const missing = await client.callTool({ name: "get_report", arguments: { report_id, finding: "F99" } });
     expect(missing.isError).toBe(true);
     expect(text(missing)).toContain("F1");

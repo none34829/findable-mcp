@@ -10,6 +10,7 @@ export const JOB_META_KEY = "findable/job";
 
 const briefFinding = z.object({
   id: z.string(),
+  category: z.string().describe("Which of the categories it counts against"),
   severity: z.enum(SEVERITIES),
   title: z.string(),
   page_count: z.number().int(),
@@ -101,8 +102,9 @@ function shape(report: Report, findings: Finding[], full: boolean): NonNullable<
     categories: report.categories.map(({ id, label, score }) => ({ id, label, score })),
     pages_read: report.pages.length,
     duration_ms: report.duration_ms,
-    findings: findings.map(({ id, severity, title, pages, evidence, why, fix, learn_more }) => ({
+    findings: findings.map(({ id, category, severity, title, pages, evidence, why, fix, learn_more }) => ({
       id,
+      category,
       severity,
       title,
       page_count: pages.length,

@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "bin": {
-    "findable": "skills/findable/scripts/findable.mjs"
+    "findable": "plugin/skills/findable/scripts/findable.mjs"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

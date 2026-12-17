@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { serve } from "./helpers.js";
 
 /** Runs the bundled file that ships with the skill, not the source. */
-const BUNDLE = "skills/findable/scripts/findable.mjs";
+const BUNDLE = "plugin/skills/findable/scripts/findable.mjs";
 const run = promisify(execFile);
 const findable = (...args: string[]) => run(process.execPath, [BUNDLE, ...args]).catch((error: unknown) => error as { code: number; stdout: string; stderr: string });
 

@@ -38,11 +38,11 @@ describe("the docs match the code", () => {
   });
 
   it("has one version number", () => {
-    for (const path of ["package.json", ".claude-plugin/plugin.json"]) expect((JSON.parse(read(path)) as { version: string }).version).toBe(VERSION);
+    for (const path of ["package.json", "plugin/.claude-plugin/plugin.json"]) expect((JSON.parse(read(path)) as { version: string }).version).toBe(VERSION);
   });
 
   it("uses no em dashes", () => {
-    for (const path of ["README.md", "docs/checks.md", "docs/scoring.md", "docs/skill-run.md", "evals/README.md", "examples/README.md", "skills/findable/SKILL.md", "public/index.html", "public/privacy.html"]) {
+    for (const path of ["README.md", "docs/checks.md", "docs/scoring.md", "docs/skill-run.md", "evals/README.md", "examples/README.md", "plugin/skills/findable/SKILL.md", "public/index.html", "public/privacy.html"]) {
       expect(read(path), path).not.toMatch(/[\u2013\u2014]/);
     }
   });

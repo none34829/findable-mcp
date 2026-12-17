@@ -4,7 +4,7 @@ import { build } from "esbuild";
 /**
  * Two build outputs:
  *   src/generated/card.ts                    the report card, one self-contained HTML string
- *   skills/findable/scripts/findable.mjs     the checker, one file that runs with plain Node
+ *   plugin/skills/findable/scripts/findable.mjs     the checker, one file that runs with plain Node
  *
  * Both are committed. The skill has to work for someone who only copied its
  * folder, and CI fails if either one is out of date.
@@ -55,9 +55,9 @@ if (process.argv.includes("--sizes")) {
   const sizes = Object.entries(Object.values(cli.metafile.outputs)[0].inputs).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput);
   for (const [file, { bytesInOutput }] of sizes.slice(0, 12)) console.log(Math.round(bytesInOutput / 1024), "kB", file);
 }
-await mkdir("skills/findable/scripts", { recursive: true });
-await output("skills/findable/scripts/findable.mjs", cli.outputFiles[0].text);
-if (!check) await chmod("skills/findable/scripts/findable.mjs", 0o755);
+await mkdir("plugin/skills/findable/scripts", { recursive: true });
+await output("plugin/skills/findable/scripts/findable.mjs", cli.outputFiles[0].text);
+if (!check) await chmod("plugin/skills/findable/scripts/findable.mjs", 0o755);
 
 if (stale.length > 0) {
   console.error(`Out of date: ${stale.join(", ")}. Run npm run build and commit the result.`);

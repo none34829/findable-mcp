@@ -31,8 +31,8 @@ Then ask: *Check example.com and tell me what's stopping it being found.*
 **On your own computer.** Clone this repository. The whole tool is one built file, so there's nothing to install except Node 22 or newer:
 
 ```
-claude mcp add findable -- node /path/to/findable-mcp/skills/findable/scripts/findable.mjs stdio
-node skills/findable/scripts/findable.mjs check https://example.com
+claude mcp add findable -- node /path/to/findable-mcp/plugin/skills/findable/scripts/findable.mjs stdio
+node plugin/skills/findable/scripts/findable.mjs check https://example.com
 ```
 
 ## A real example

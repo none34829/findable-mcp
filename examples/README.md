@@ -5,7 +5,7 @@
 The answers are in [evals/truth/bakery.json](../evals/truth/bakery.json). They're kept out of the site's own folder so that Claude can't read them while it's fixing the site.
 
 ```
-node skills/findable/scripts/findable.mjs check http://localhost:4173 --start "npm --prefix examples/bakery start"
+node plugin/skills/findable/scripts/findable.mjs check http://localhost:4173 --start "npm --prefix examples/bakery start"
 ```
 
 To try the skill, copy the folder somewhere else first and open Claude Code in the copy. [A recorded run](../docs/skill-run.md)
