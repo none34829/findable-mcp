@@ -69,8 +69,10 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data)}</script>` :
 const CARD: Reply = { headers: { "content-type": "image/png" }, body: Buffer.from("89504e470d0a1a0a", "hex") };
 
 async function bakery(): Promise<RunningSite> {
-  const { build } = (await import("../examples/bakery/build.mjs")) as { build: (out: string) => Promise<string> };
-  const { site } = (await import("../examples/bakery/serve.mjs")) as { site: (folder: string) => http.Server };
+  // The sample is plain JavaScript on purpose, so TypeScript is told what it exports.
+  const load = async (file: string) => (await import(new URL(`../examples/bakery/${file}`, import.meta.url).href)) as unknown;
+  const { build } = (await load("build.mjs")) as { build: (out: string) => Promise<string> };
+  const { site } = (await load("serve.mjs")) as { site: (folder: string) => http.Server };
   return listen(site(await build(join(tmpdir(), "findable-eval-bakery"))));
 }
 

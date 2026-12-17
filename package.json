@@ -25,7 +25,9 @@
     "evals": "tsx evals/run.ts",
     "check": "npm run build && npm run typecheck && npm run lint && npm test",
     "dev": "tsx src/cli.ts serve --port 3333",
-    "stdio": "tsx src/cli.ts stdio --allow-local"
+    "stdio": "tsx src/cli.ts stdio --allow-local",
+    "preview": "tsx scripts/preview.ts",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "^2.5.0",

@@ -4,12 +4,15 @@
   --ink: var(--color-text-primary, light-dark(#1d1d1b, #f1f0ea));
   --soft: var(--color-text-secondary, light-dark(#5f5e58, #b3b1a8));
   --line: var(--color-border-tertiary, light-dark(#e3e1d9, #3d3c38));
-  --fill: var(--color-background-secondary, light-dark(#f3f2ec, #30302d));
+  --fill: color-mix(in srgb, currentColor 6%, transparent);
   --red: var(--color-text-danger, light-dark(#a32626, #f19a94));
   --red-fill: var(--color-background-danger, light-dark(#fbe9e7, #4a2522));
   --amber: var(--color-text-warning, light-dark(#7d5208, #e9bd6b));
   --amber-fill: var(--color-background-warning, light-dark(#faf0da, #433417));
-  --green: var(--color-text-success, light-dark(#2c6a34, #93cc94));
+  /* Marks, not text, so they can be brighter than the host's text colours. */
+  --good: light-dark(#4b9657, #7fc08a);
+  --fair: light-dark(#d9992c, #e2b25a);
+  --poor: light-dark(#c8473f, #e5827a);
   color-scheme: light dark;
 }
 
@@ -120,15 +123,15 @@ dd {
 }
 
 .bar .good {
-  background: var(--green);
+  background: var(--good);
 }
 
 .bar .fair {
-  background: var(--amber);
+  background: var(--fair);
 }
 
 .bar .poor {
-  background: var(--red);
+  background: var(--poor);
 }
 
 .bar .unknown {
@@ -145,23 +148,22 @@ dd {
 .pages {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 6px 12px;
 }
 
 .pages ol {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
+  height: 24px;
   gap: 3px;
   list-style: none;
 }
 
 .pages li {
-  width: 12px;
-  height: 16px;
+  width: 9px;
   border-radius: 2px;
-  background: var(--green);
-  opacity: 0.55;
+  background: var(--good);
 }
 
 .pages li.low {
@@ -169,13 +171,11 @@ dd {
 }
 
 .pages li.medium {
-  background: var(--amber);
-  opacity: 0.9;
+  background: var(--fair);
 }
 
 .pages li:is(.high, .blocker) {
-  background: var(--red);
-  opacity: 1;
+  background: var(--poor);
 }
 
 .findings {
@@ -293,6 +293,8 @@ button.main:hover {
 
 button.link {
   justify-self: start;
+  min-height: 24px;
+  margin-top: -6px;
   border: 0;
   padding: 0 2px;
   text-decoration: underline;

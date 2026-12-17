@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Report card preview</title>
+    <style>
+      :root { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+      body { margin: 0; padding: 28px; background: light-dark(#faf9f5, #262624); font: 14px/1.5 system-ui, sans-serif; }
+      .card { max-width: 680px; margin: auto; padding: 16px 18px; border: 1px solid light-dark(#e3e1d9, #3d3c38); border-radius: 12px; background: light-dark(#fff, #30302e); }
+      iframe { display: block; width: 100%; height: 80px; border: 0; }
+      #log { max-width: 680px; margin: 16px auto; padding: 0; list-style: none; color: light-dark(#5f5e58, #b3b1a8); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="card"><iframe sandbox="allow-scripts" title="Report card"></iframe></div>
+    <ul id="log"></ul>
+    <script type="module" src="/host.js"></script>
+  </body>
+</html>

@@ -149,21 +149,24 @@ function Score({ value, size = "big" }: { value: number | null; size?: "big" | "
   );
 }
 
-/** One block per page read, coloured by the worst problem on it, so it's plain what was looked at. */
+/** One bar per page read. Height is how many problems are on it, colour is the worst of them. */
 function Pages({ report }: { report: Report }) {
   const order: Severity[] = ["blocker", "high", "medium", "low"];
-  const worst = (url: string) => order.find((severity) => report.findings.some((finding) => finding.severity === severity && finding.pages.includes(url)));
+  const on = (url: string) => report.findings.filter(({ severity, pages }) => severity !== "info" && pages.includes(url));
+  const counts = report.pages.map(({ url }) => on(url).length);
+  const uneven = new Set(counts).size > 1;
   return (
     <div className="pages">
       <ol aria-label="Pages read">
-        {report.pages.map(({ url }) => {
-          const severity = worst(url);
-          const label = `${path(url)}: ${severity ? `${SEVERITY[severity].toLowerCase()} problem` : "no problems"}`;
-          return <li key={url} className={severity ?? "fine"} title={label} aria-label={label} />;
+        {report.pages.map(({ url }, index) => {
+          const severity = order.find((level) => on(url).some((finding) => finding.severity === level));
+          const count = counts[index] ?? 0;
+          const label = `${path(url)}: ${count === 0 ? "no problems" : plural(count, "problem")}`;
+          return <li key={url} className={severity ?? "fine"} style={{ height: Math.min(24, 5 + count * 3) }} title={label} aria-label={label} />;
         })}
       </ol>
       <span className="soft">
-        {plural(report.pages.length, "page")} read in {(report.duration_ms / 1000).toFixed(1)} s
+        {plural(report.pages.length, "page")} read in {(report.duration_ms / 1000).toFixed(1)} s{uneven && ". Taller means more problems"}
       </span>
     </div>
   );
@@ -316,9 +319,9 @@ function Comparison({ a, b }: { a: Report; b: Report }) {
       <div className="versus lists">
         {[only(a, b), only(b, a)].map((findings, index) => (
           <div key={index}>
-            <h2>Only here</h2>
+            <h2>Problems only this site has</h2>
             {findings.length === 0 ? (
-              <p className="soft">Nothing the other site gets right.</p>
+              <p className="soft">None</p>
             ) : (
               <ul className="findings">
                 {findings.slice(0, 5).map((finding) => (
