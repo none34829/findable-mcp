@@ -46,4 +46,4 @@ The sample site has six problems of that kind. Because the skill tells Claude to
 
 In an earlier run, Claude started the site's server itself and then tried to stop it with a command aimed at every program of that type. That could have closed somebody's other work. So the checker now starts and stops the site itself with `--start`, and stops only what it started. The skill also says never to stop programs by name.
 
-One run is an example, not a measurement. Another run will differ in the details.
+One run is an example, not a measurement. Another run will differ in the details. After this one we reworded how the skill reports at the end, because the answer left out the table above. We haven't recorded a run with the new wording.
