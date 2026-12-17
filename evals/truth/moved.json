@@ -1,0 +1,16 @@
+{
+  "site": "moved",
+  "about": "A kayak shop that changed its domain and platform and left things behind.",
+  "planted": [
+    { "problem": "Opening the address takes three redirects", "check": "redirects", "pages": ["/"] },
+    { "problem": "Two pages' canonicals still point to the old domain", "check": "canonical", "pages": ["/tours", "/lessons"] },
+    { "problem": "A server header keeps the hire page out of search", "check": "noindex", "pages": ["/hire"] },
+    { "problem": "robots.txt blocks a page that the sitemap lists", "check": "search-robots", "pages": ["/prices"] },
+    { "problem": "A photo pasted into the HTML pushes a page over 2 MB", "check": "page-size", "pages": ["/gallery"] },
+    { "problem": "A product has no price, review or rating in its structured data", "check": "structured-data-complete", "pages": ["/hire"] },
+    { "problem": "The preview image address has no domain", "check": "preview-image", "pages": ["/start"] },
+    { "problem": "The lessons page's main heading is empty", "check": "main-heading", "pages": ["/lessons"] },
+    { "problem": "The text after the pasted photo is never read by Google", "check": null, "pages": ["/gallery"] },
+    { "problem": "The tours page gives last year's dates", "check": null, "pages": ["/tours"] }
+  ]
+}

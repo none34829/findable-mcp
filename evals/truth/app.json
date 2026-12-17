@@ -1,0 +1,15 @@
+{
+  "site": "app",
+  "about": "A single-page app that answers every address with the same empty shell. robots.txt and sitemap.xml return the shell too.",
+  "planted": [
+    { "problem": "The page is empty until JavaScript runs", "check": "server-text", "pages": ["/"] },
+    { "problem": "The title is still the build tool's default", "check": "title", "pages": ["/"] },
+    { "problem": "There is no description", "check": "description", "pages": ["/"] },
+    { "problem": "There is no canonical tag", "check": "canonical-present", "pages": ["/"] },
+    { "problem": "There is no sitemap", "check": "sitemap", "pages": [] },
+    { "problem": "Made-up addresses answer 200", "check": "missing-pages", "pages": ["*"] },
+    { "problem": "There is no structured data", "check": "structured-data", "pages": ["/"] },
+    { "problem": "Shared links show no preview", "check": "share-preview", "pages": ["/"] },
+    { "problem": "Pictures drawn by the script have no alt text", "check": "image-alt", "pages": ["/"] }
+  ]
+}

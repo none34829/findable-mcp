@@ -1,0 +1,7 @@
+body { margin: 0 auto; max-width: 42rem; padding: 1rem; font: 1.05rem/1.6 Georgia, serif; color: #2b2320; background: #fdfaf5; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid #d9cfc0; }
+a { color: #7a3b1d; }
+h1, .headline { font-size: 2rem; line-height: 1.2; font-weight: 700; margin-block: 1.5rem 1rem; }
+img { max-width: 100%; height: auto; }
+footer { margin-top: 3rem; border-top: 1px solid #d9cfc0; font-size: 0.9rem; }
+footer a { margin-right: 1rem; }

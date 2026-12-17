@@ -1,0 +1,23 @@
+{
+  "site": "guesthouse",
+  "about": "Nothing is wrong here. Everything on it looks like a problem to a careless checker.",
+  "planted": [],
+  "traps": [
+    "Decorative pictures with an empty alt",
+    "Two h1 headings on a page",
+    "GPTBot blocked, search crawlers allowed",
+    "An inline SVG with its own <title>",
+    "The word noindex in a code sample, in a comment and inside a <template>",
+    "An X-Robots-Tag header aimed at another bot",
+    "Structured data in an @graph with blocks that point at each other",
+    "A print version whose canonical names the normal page",
+    "Relative canonicals",
+    "A link to an account page that answers 403",
+    "A linked page that refuses HEAD but answers GET",
+    "A link into a folder that robots.txt blocks",
+    "mailto, tel, fragment and javascript links",
+    "A very short page that needs no JavaScript",
+    "A page in windows-1252",
+    "A title with entities and a description in single quotes"
+  ]
+}

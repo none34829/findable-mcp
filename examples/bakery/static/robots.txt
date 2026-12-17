@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin/
+
+# added while we were being scraped, spring 2025
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+Disallow: /
+
+Sitemap: https://larkspurbakery.example/sitemap.xml

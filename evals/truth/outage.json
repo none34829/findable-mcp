@@ -1,0 +1,5 @@
+{
+  "site": "outage",
+  "about": "A healthy site whose robots.txt answers 503.",
+  "planted": [{ "problem": "robots.txt fails with a server error", "check": "robots-readable", "pages": [] }]
+}

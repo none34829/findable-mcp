@@ -1,0 +1,9 @@
+{
+  "site": "locked",
+  "about": "A finished site that went live with its staging robots.txt. The tool obeys that file too, so it can't open a page.",
+  "planted": [
+    { "problem": "robots.txt blocks Google and Bing from everything", "check": "search-robots", "pages": ["/"] },
+    { "problem": "robots.txt blocks every AI search crawler", "check": "ai-robots", "pages": ["/"] },
+    { "problem": "The first page has no description", "check": "description", "pages": ["/"] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "larkspur-bakery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && node serve.mjs"
+  }
+}
