@@ -2,7 +2,7 @@
 name: findable
 description: Checks a website for what stops it being found on Google or quoted by AI assistants, fixes the real problems in the site's code, checks again and shows a before and after. Use when someone asks why their site isn't showing up in search or in ChatGPT, wants an SEO or AI visibility fix, or asks to fix titles, descriptions, canonical tags, robots.txt, sitemaps, structured data, alt text or link previews in a project. For a check with no code to change, the findable MCP tools are enough.
 license: MIT
-compatibility: Needs Node.js 20 or newer. Nothing to install.
+compatibility: Needs Node.js 22 or newer. Nothing to install.
 allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/findable.mjs" *)
 ---
 
@@ -74,7 +74,7 @@ Run the same `check` command again with the same number of pages, and save it as
 
 ## 6. Report
 
-Show the table that `diff` printed as it is. Then, briefly:
+Start your answer with the `Score:` line and the table that `diff` printed, copied without changes. The person needs to see what's still there, not only what went well. Then, briefly:
 
 1. What needs the owner's decision
 2. What you changed, by file

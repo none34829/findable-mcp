@@ -1,5 +1,5 @@
 import { assess } from "./checks/index.js";
-import { crawl, type Progress } from "./crawl.js";
+import { crawl, PAGE_LIMITS, type Progress } from "./crawl.js";
 import { SafeFetcher, type Resolver } from "./net/fetcher.js";
 import { HOSTED_POLICY, parseTarget, type NetworkPolicy } from "./net/policy.js";
 import { quoteSite } from "./quote.js";
@@ -17,8 +17,6 @@ export interface AuditOptions {
   /** Tests use this to play the part of a hostile DNS server. */
   resolver?: Resolver;
 }
-
-export const PAGE_LIMITS = { default: 10, max: 25 } as const;
 
 export async function audit(input: string, options: AuditOptions = {}): Promise<Report> {
   const started = performance.now();

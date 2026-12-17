@@ -1,7 +1,8 @@
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer, type CallToolResult, type ServerContext } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { audit, PAGE_LIMITS } from "../core/audit.js";
+import { audit } from "../core/audit.js";
+import { PAGE_LIMITS } from "../core/crawl.js";
 import type { Progress } from "../core/crawl.js";
 import { parseTarget, type NetworkPolicy } from "../core/net/policy.js";
 import { VERSION } from "../core/version.js";

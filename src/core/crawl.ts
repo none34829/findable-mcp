@@ -75,6 +75,7 @@ export interface SiteFacts {
 
 /** Googlebot reads the first 2 MB of a page, so this does too. */
 const PAGE_BYTES = 2 * 1024 * 1024;
+export const PAGE_LIMITS = { default: 10, max: 25 } as const;
 const LINK_LIMIT = { site: 40, page: 20 };
 const SITEMAP_SAMPLE = 10;
 /** Addresses that can change something, even on a GET. Never opened. */
@@ -327,7 +328,7 @@ class Crawler {
       this.report(`Read ${facts.pages.length} of up to ${this.options.maxPages} pages`);
     }
     if (queue.length > 0 && !this.stoppedEarly) {
-      this.notes.push(`Read ${facts.pages.length} pages. At least ${queue.length} more were found but not read. Raise max_pages to cover more.`);
+      this.notes.push(`Read ${facts.pages.length} pages. At least ${queue.length} more were found but not read.${facts.pages.length < PAGE_LIMITS.max ? " Raise max_pages to cover more." : ""}`);
     }
   }
 

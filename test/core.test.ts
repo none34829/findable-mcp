@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { audit, type AuditOptions } from "../src/core/audit.js";
+import { CHECKS } from "../src/core/checks/index.js";
+import type { SiteFacts } from "../src/core/crawl.js";
 import { diffMarkdown, diffReports } from "../src/core/diff.js";
 import { decodeText } from "../src/core/net/fetcher.js";
 import { noindexSource, readPage } from "../src/core/page.js";
@@ -30,6 +32,8 @@ const table = (pages: Record<string, string | { status?: number; type?: string; 
   const { status = 200, type = "text/html; charset=utf-8", body } = typeof entry === "string" ? { body: entry } : (entry ?? { status: 404, body: "not found" });
   response.writeHead(status, { "content-type": type }).end(body);
 };
+
+const links = (count: number) => Array.from({ length: count }, (_, index) => `<a href="/p${index}">Page ${index}</a>`).join("");
 
 const run = (origin: string, options: AuditOptions = {}) => audit(origin, { policy: LOCAL, ...options });
 const failed = (report: Report) => report.findings.filter(({ severity }) => severity !== "info").map(({ check }) => check);
@@ -187,7 +191,6 @@ describe("quoting", () => {
 });
 
 describe("manners", () => {
-  const links = (count: number) => Array.from({ length: count }, (_, index) => `<a href="/p${index}">Page ${index}</a>`).join("");
 
   it("stays out of everything robots.txt refuses, on any page it meets", async () => {
     const site = await start(table({ "/": html('<a href="/private/a">A</a><a href="/open">B</a>'), "/open": html(""), "/private/a": html(""), "/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /private/" } }));
@@ -266,6 +269,49 @@ describe("broken links", () => {
     const report = await run(site.origin, { mode: "page" });
     const broken = report.findings.find(({ check }) => check === "broken-links");
     expect(broken?.evidence.map(({ value }) => value)).toEqual([`"G" ${site.origin}/gone`]);
+  });
+});
+
+describe("mistakes the evals caught once", () => {
+  it.each(["Vite + React + TS", "Vite App", "My Site", "Untitled document", "Home"])("doesn't take %s for a real title", async (title) => {
+    const site = await start(table({ "/": html("").replace("A page about bread", title) }));
+    expect(failed(await run(site.origin, { mode: "page" }))).toContain("title");
+  });
+
+  it.each(["Vite & Sons, carpenters", "React therapy in Leeds", "Home baking classes"])("accepts %s as one", async (title) => {
+    const site = await start(table({ "/": html("").replace("A page about bread", title) }));
+    expect(passed(await run(site.origin, { mode: "page" }))).toContain("title");
+  });
+
+  it("sees a shared description even when both pages name one original", async () => {
+    const page = (name: string) => html(links(2), '<meta name="description" content="All our cakes."><link rel="canonical" href="/">').replace("A page about bread", name).replace("<h1>Bread", `<h1>${name}`);
+    const site = await start(table({ "/": html(links(2)), "/p0": page("Wedding cakes"), "/p1": page("Birthday cakes") }));
+    expect(failed(await run(site.origin))).toEqual(expect.arrayContaining(["description-unique", "canonical"]));
+  });
+
+  it("doesn't say there's no sitemap when robots.txt failed and it couldn't look", async () => {
+    const site = await start(table({ "/": html(""), "/robots.txt": { status: 503, body: "busy" } }));
+    const report = await run(site.origin);
+    expect(failed(report)).toContain("robots-readable");
+    expect(failed(report)).not.toContain("sitemap");
+    expect(skipped(report)).toContain("sitemap");
+  });
+});
+
+describe("https", () => {
+  const check = CHECKS.find(({ id }) => id === "https");
+  const facts = (change: Partial<SiteFacts>) => ({ origin: "https://bakery.example", local: false, mode: "site", plainHttp: null, startUrl: "http://bakery.example/", pages: [], ...change }) as unknown as SiteFacts;
+
+  it.each([
+    ["http redirects to https", { plainHttp: { status: 308, location: "https://bakery.example/" } }, "pass"],
+    ["nothing answers on http", { plainHttp: { closed: true } }, "pass"],
+    ["http serves the site too", { plainHttp: { status: 200, location: null } }, "fail"],
+    ["http redirects to http", { plainHttp: { status: 301, location: "http://www.bakery.example/" } }, "fail"],
+    ["the site itself is on http", { origin: "http://bakery.example" }, "fail"],
+    ["no clear answer", {}, "skip"],
+    ["a local copy", { local: true, origin: "http://localhost:4173" }, "skip"],
+  ] as [string, Partial<SiteFacts>, string][])("%s", (_, change, kind) => {
+    expect(check?.run(facts(change)).kind).toBe(kind);
   });
 });
 
