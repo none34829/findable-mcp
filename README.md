@@ -1,6 +1,6 @@
 # Findable
 
-Findable is an open-source SEO audit MCP server. Ask Claude or ChatGPT to check a public page for crawl blocks, missing metadata and broken links. Each finding points to the evidence and a possible fix.
+Findable is an open-source SEO audit MCP server by Forge & Feed. Ask Claude or ChatGPT to check a public page for crawl blocks, missing metadata and broken links. Each finding points to the evidence and a possible fix.
 
 It's three things in one repository:
 
@@ -18,8 +18,10 @@ Findable requires no account or API key. Your assistant may limit who can add a 
 
 **Claude Code**
 
+Use `forge-feed-findable` for a new connection so it has a distinct name in your project. If an existing connection already points to `https://findable-mcp.vercel.app/mcp`, keep it. The server offers `check_page` without a login.
+
 ```
-claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp
+claude mcp add --transport http forge-feed-findable https://findable-mcp.vercel.app/mcp
 ```
 
 **Claude on the web or desktop.** Open your [connectors page](https://claude.ai/customize/connectors), press Add, then "Add custom connector", and paste `https://findable-mcp.vercel.app/mcp`.
@@ -35,7 +37,7 @@ Look for your page address in the result. A tool list only confirms the connecti
 **On your own computer.** Clone this repository. The whole tool is one built file, so there's nothing to install except Node 22 or newer:
 
 ```
-claude mcp add findable -- node /path/to/findable-mcp/plugin/skills/findable/scripts/findable.mjs stdio
+claude mcp add forge-feed-findable-local -- node /path/to/findable-mcp/plugin/skills/findable/scripts/findable.mjs stdio
 node plugin/skills/findable/scripts/findable.mjs check https://example.com --page
 ```
 

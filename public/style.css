@@ -247,7 +247,8 @@ blockquote {
   border: 1px solid var(--rule);
   border-radius: 4px;
   background: var(--paper);
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 button {
