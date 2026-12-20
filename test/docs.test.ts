@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHECKS } from "../src/core/checks/index.js";
 import { PAGE_LIMITS } from "../src/core/crawl.js";
@@ -10,6 +10,22 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const readme = read("README.md");
 
 describe("the docs match the code", () => {
+  it("keeps README proof links usable outside GitHub", () => {
+    const targets = [...readme.matchAll(/\]\(([^)]+)\)/g)].map(([, target]) => target ?? "");
+    expect(targets).toContain("https://findable-mcp.vercel.app/#add");
+    expect(read("public/index.html")).toContain('id="add"');
+    expect(targets).toContain("https://findable-mcp.vercel.app/#missed-noindex");
+    expect(read("public/index.html")).toContain('id="missed-noindex"');
+    expect(targets).toContain("https://github.com/none34829/findable-mcp/blob/main/evals/results/planted.md");
+    for (const target of targets) {
+      expect(target).toMatch(/^https:\/\//);
+      const source = /^https:\/\/github.com\/none34829\/findable-mcp\/(blob|tree)\/main\/(.+)$/.exec(target);
+      if (!source) continue;
+      const item = statSync(new URL(`../${source[2]}`, import.meta.url));
+      expect(item.isDirectory() ? "tree" : "blob").toBe(source[1]);
+    }
+  });
+
   it("lists every check with its points", () => {
     const rows = [...read("docs/checks.md").matchAll(/^\| `([\w-]+)` \|.*\| (\d+) \|$/gm)].map(([, id, points]) => [id, Number(points)]);
     expect(rows).toEqual(CHECKS.map(({ id, weight }) => [id, weight]));

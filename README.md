@@ -2,7 +2,9 @@
 
 Findable is an open-source SEO audit MCP server by Forge & Feed. Ask Claude or ChatGPT to check a public page for crawl blocks, missing metadata and broken links. Each finding points to the evidence and a possible fix.
 
-It's three things in one repository:
+[Connect Findable to Claude or ChatGPT](https://findable-mcp.vercel.app/#add) and try a public page you control.
+
+This repository includes
 
 - an **MCP server** with five tools, hosted at `https://findable-mcp.vercel.app/mcp` or run on your own computer
 - a **report card** that shows the result inside the chat, where the app supports it
@@ -10,7 +12,7 @@ It's three things in one repository:
 
 <img src="public/card.png" width="704" alt="Report card for the sample bakery site: 76 out of 100, with four serious problems listed and the first one open to show the noindex tag it found and how to fix it">
 
-The card for the [sample bakery site](examples) in this repository, shown in the preview app in `scripts/preview`.
+The card shows our [sample bakery site](https://github.com/none34829/findable-mcp/tree/main/examples). [Compare two pages and see which warning Findable missed](https://findable-mcp.vercel.app/#missed-noindex). After installing dependencies, start the local card preview with `npm run preview`.
 
 ## Add it
 
@@ -73,11 +75,11 @@ claude plugin install findable@forge-and-feed
 
 Open Claude Code in your site's folder and say what's wrong: *our wedding cakes page isn't on Google, find out why and fix it.*
 
-The skill fixes what has one right answer, such as a broken canonical, invalid JSON or a missing title. It asks you first about anything that's your choice, such as which crawlers to let in. It never makes up facts about your business. In [a recorded run on the sample site](docs/skill-run.md) it took 52 seconds, fixed 16 of the 20 problems reported, caused no new ones and left 4 that only the owner can settle.
+The skill fixes what has one right answer, such as a broken canonical, invalid JSON or a missing title. It asks you first about anything that's your choice, such as which crawlers to let in. It never makes up facts about your business. In [a recorded run on the sample site](https://github.com/none34829/findable-mcp/blob/main/docs/skill-run.md) it took 52 seconds, fixed 16 of the 20 problems reported, caused no new ones and left 4 that only the owner can settle.
 
 ## What it checks
 
-Thirty checks in three groups. [The full list, with sources](docs/checks.md).
+Thirty checks in three groups. [The full list, with sources](https://github.com/none34829/findable-mcp/blob/main/docs/checks.md).
 
 | Can it be found? | Can it be read? | Can it be understood and shared? |
 | --- | --- | --- |
@@ -86,7 +88,7 @@ Thirty checks in three groups. [The full list, with sources](docs/checks.md).
 | Sitemap, canonicals, redirects | Alt text, language, phone screens | Preview pictures that load |
 | Broken links, 404s, https | Pages too big to be read to the end | llms.txt (reported, never scored) |
 
-The score is [our own arithmetic](docs/scoring.md). It isn't a Google number and it doesn't predict rankings or traffic. A check that couldn't run is listed as "not checked", and counts neither for nor against.
+The score is [our own arithmetic](https://github.com/none34829/findable-mcp/blob/main/docs/scoring.md). It isn't a Google number and it doesn't predict rankings or traffic. A check that couldn't run is listed as "not checked", and counts neither for nor against.
 
 ## How often it's right
 
@@ -99,13 +101,13 @@ The score is [our own arithmetic](docs/scoring.md). It isn't a Google number and
 | False alarms | 3 | 0 |
 | Time for all six | 1.0 s | 0.9 s |
 
-We used these same sites to improve the tool. The numbers describe this set only. [Every miss is listed](evals/results/planted.md).
+We used these same sites to improve the tool. The numbers describe this set only. [Every miss is listed](https://github.com/none34829/findable-mcp/blob/main/evals/results/planted.md).
 
-**Try to catch a missed warning.** The [wedding page](examples/bakery/pages/wedding-cakes.html) has a draft flag. Its [template](examples/bakery/layout.mjs) adds a robots tag to the HTML. Findable detects the `noindex` directive. The [gift card page](examples/bakery/pages/gift-cards.html) adds the same tag in JavaScript. Findable reports the empty title there and misses the directive.
+**Try to catch a missed warning.** The [wedding page](https://github.com/none34829/findable-mcp/blob/main/examples/bakery/pages/wedding-cakes.html) has a draft flag. Its [template](https://github.com/none34829/findable-mcp/blob/main/examples/bakery/layout.mjs) adds a robots tag to the HTML. Findable detects the `noindex` directive. The [gift card page](https://github.com/none34829/findable-mcp/blob/main/examples/bakery/pages/gift-cards.html) adds the same tag in JavaScript. Findable reports the empty title there and misses the directive.
 
 For a release check, compare the original HTML with the rendered document and check the crawl against your route list. Even a second crawl can miss a page with no incoming links and no sitemap entry. [Repeat the six tests and inspect the results in the Forge & Feed case study](https://forgeandfeed.com/work/findable).
 
-**Real pages.** For the questions that Google's Lighthouse also answers, we compared both on 23 public pages. They agreed on 117 of 118 answers. The one difference is a Wikipedia article with images that have no alt text inside sections that are collapsed on phones: they're in the HTML, but Lighthouse only looks at what's visible. This comparison also exposed two of our bugs, now fixed. [Details](evals).
+**Real pages.** For the questions that Google's Lighthouse also answers, we compared both on 23 public pages. They agreed on 117 of 118 answers. The one difference is a Wikipedia article with images that have no alt text inside sections that are collapsed on phones: they're in the HTML, but Lighthouse only looks at what's visible. This comparison also exposed two of our bugs, now fixed. [Details](https://github.com/none34829/findable-mcp/tree/main/evals).
 
 Checking one page took 1.5 seconds in the middle case and 12 at worst, for a site whose robots.txt asks for 4 seconds between requests.
 
@@ -145,7 +147,7 @@ A server that opens any address a stranger gives it is a classic way into privat
 - **It follows robots.txt**, including crawl-delay, for its own name: `FindableSiteCheck`. It never opens links that look like log-out, delete or checkout.
 - **Page text is treated as data.** Anything copied from a site is cleaned, shortened and put in «guillemets», and the assistant is told not to follow it. That lowers the risk of prompt injection. It can't remove it.
 
-There's [a test for each of these](test/security.test.ts). To check the tests themselves, we broke each rule on purpose and made sure one failed. To report a hole, use [GitHub's private report form](https://github.com/none34829/findable-mcp/security/advisories/new).
+There's [a test for each of these](https://github.com/none34829/findable-mcp/blob/main/test/security.test.ts). To check the tests themselves, we broke each rule on purpose and made sure one failed. To report a hole, use [GitHub's private report form](https://github.com/none34829/findable-mcp/security/advisories/new).
 
 ## What it can't do
 
@@ -168,4 +170,4 @@ npm run preview        # the card in a small MCP Apps host, at localhost:3344
 npm run smoke -- http://localhost:3333/mcp   # with `npm run dev` running
 ```
 
-Built by [Forge & Feed](https://forgeandfeed.com). [MIT](LICENSE).
+Built by [Forge & Feed](https://forgeandfeed.com). [MIT](https://github.com/none34829/findable-mcp/blob/main/LICENSE).
