@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Findable: a website check for Claude and ChatGPT</title>
-    <meta name="description" content="Ask Claude or ChatGPT why a website isn't being found. Findable reads its pages, shows the evidence for each problem and says how to fix it. Free and open source." />
+    <title>Findable | SEO audit MCP server for Claude and ChatGPT</title>
+    <meta name="description" content="Check a public page for crawl blocks, missing metadata and broken links. Inspect the evidence in Claude or ChatGPT or run the open-source tool locally." />
     <link rel="canonical" href="https://findable-mcp.vercel.app/" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
-    <meta property="og:title" content="Find out why your site isn't being found" />
+    <meta property="og:title" content="Findable | See what a crawler can read" />
     <meta property="og:description" content="A website check you can run from inside Claude or ChatGPT." />
     <meta property="og:image" content="https://findable-mcp.vercel.app/og.png" />
     <meta property="og:url" content="https://findable-mcp.vercel.app/" />
@@ -20,7 +20,7 @@
         "@graph": [
           { "@type": "WebSite", "@id": "https://findable-mcp.vercel.app/#site", "name": "Findable", "url": "https://findable-mcp.vercel.app/", "publisher": { "@id": "https://forgeandfeed.com/#organization" } },
           { "@type": "Organization", "@id": "https://forgeandfeed.com/#organization", "name": "Forge & Feed", "url": "https://forgeandfeed.com/" },
-          { "@type": "SoftwareSourceCode", "name": "Findable", "description": "MCP server and Claude Skill that check what stops a website being found", "codeRepository": "https://github.com/none34829/findable-mcp", "programmingLanguage": "TypeScript", "license": "https://opensource.org/license/mit" }
+          { "@type": "SoftwareSourceCode", "@id": "https://findable-mcp.vercel.app/#source", "name": "Findable", "creator": { "@id": "https://forgeandfeed.com/#organization" }, "description": "Open-source MCP server and Claude Skill for checking crawl access and page HTML", "codeRepository": "https://github.com/none34829/findable-mcp", "programmingLanguage": "TypeScript", "license": "https://opensource.org/license/mit" }
         ]
       }
     </script>
@@ -32,8 +32,8 @@
     </header>
     <main>
       <div class="hero wrap">
-        <h1>Find out why your site isn't being found</h1>
-        <p>Ask Claude or ChatGPT to check a website. Findable reads its pages the way a crawler does, shows the evidence for each problem, and says how to fix it.</p>
+        <h1>See what a crawler can read</h1>
+        <p>Ask Claude or ChatGPT to check a public page. Findable shows the exact tag, link or crawl rule that could get in the way and explains how to fix it.</p>
       </div>
 
       <div class="wrap">
@@ -54,33 +54,36 @@
       </div>
 
       <section class="wrap" id="add">
-        <h2>Add it</h2>
+        <h2>Add the MCP server</h2>
+        <p>Findable is free and open source. Use a public page you control. Leave out private links and access codes.</p>
         <div class="ways">
           <div>
             <h3>Claude on the web or desktop</h3>
             <div>
-              <div class="copy"><code>https://findable-mcp.vercel.app/mcp</code><button type="button" data-copy="https://findable-mcp.vercel.app/mcp">Copy</button></div>
-              <p>Open your <a href="https://claude.ai/customize/connectors">connectors page</a>, press Add, then "Add custom connector", and paste the address. There's no sign-in. It works on the free plan.</p>
+              <div class="copy"><code>https://findable-mcp.vercel.app/mcp</code><button type="button" aria-label="Copy MCP server address" data-copy="https://findable-mcp.vercel.app/mcp">Copy</button></div>
+              <p>Open your <a href="https://claude.ai/customize/connectors">connectors page</a>, press Add, then "Add custom connector", and paste the address. Findable needs no sign-in. Claude <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">limits free accounts to one custom connector</a>.</p>
             </div>
           </div>
           <div>
             <h3>Claude Code</h3>
             <div>
-              <div class="copy"><code>claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp</code><button type="button" data-copy="claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp">Copy</button></div>
+              <div class="copy"><code>claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp</code><button type="button" aria-label="Copy Claude Code installation command" data-copy="claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp">Copy</button></div>
               <p>To have Claude fix the problems in your code as well, <a href="https://github.com/none34829/findable-mcp#fix-it-in-your-code">install the plugin</a>.</p>
             </div>
           </div>
           <div>
             <h3>ChatGPT</h3>
-            <div><p>On the web, open Plugins, press the plus, choose "Add custom MCP server" and paste the same address. It needs no authentication.</p></div>
+            <div><p>On the web, open Plugins, press the plus button and choose "Add custom MCP server". Paste the address and select no authentication. If the option is missing, check <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">account and workspace permissions</a>.</p></div>
           </div>
         </div>
-        <p class="caption">Then ask: "Check example.com and tell me what's stopping it being found."</p>
+        <p class="first-check">Replace <code>example.com</code> with your page in this request.</p>
+        <blockquote>Use Findable’s <code>check_page</code> on https://example.com. If you find an issue, show the evidence and a possible fix. Tell me which checks you skipped. Leave the site unchanged.</blockquote>
+        <p class="caption">Look for your page address in the result. If the check is still running, ask for the same report with <code>get_report</code>. The hosted server keeps reports for about an hour. Anyone with the report ID can read it. <a href="/privacy">What Findable stores</a></p>
       </section>
 
       <section class="wrap split">
         <div>
-          <h2>The answer stays in the chat</h2>
+          <h2>Read the report in your chat</h2>
           <p>You get a short answer with the worst problems first. Open one to see the line it came from and what to change.</p>
           <p>Where the app can show it, there's a report card too. Everything also works as plain text.</p>
           <p>The score is Findable's own. It isn't a Google number, and it doesn't predict rankings or traffic.</p>
@@ -93,9 +96,9 @@
 
       <section class="wrap split">
         <div>
-          <h2>How often it's right</h2>
-          <p>We planted 51 problems in six small sites, including ones it can't see, and wrote the answers down before running it. Then we compared it with Google's Lighthouse on real pages.</p>
-          <p><a href="https://github.com/none34829/findable-mcp/tree/main/evals">Every miss is listed in the repository.</a></p>
+          <h2 id="test-results">How often it's right</h2>
+          <p>We planted 51 problems across six small sites. We used them to improve Findable, so the results describe those examples only. We also compared individual checks against Lighthouse on 23 public pages.</p>
+          <p><a href="https://github.com/none34829/findable-mcp/tree/main/evals">See all 10 misses and the test data</a></p>
         </div>
         <table>
           <tbody>
@@ -108,10 +111,26 @@
       </section>
 
       <section class="wrap">
+        <h2 id="missed-noindex">Two pages, one missed warning</h2>
+        <p>Both pages in our sample bakery tell search engines to leave them out of the index. Which warning can a checker that only reads the original HTML catch?</p>
+        <div class="examples">
+          <details>
+            <summary>Wedding cakes · A draft goes live</summary>
+            <p>The page template sends <code>&lt;meta name="robots" content="noindex"&gt;</code> in the original HTML. Findable flags it on <code>/wedding-cakes</code>. Check the draft setting before asking for another crawl.</p>
+          </details>
+          <details>
+            <summary>Gift cards · A script changes the page</summary>
+            <p>Findable notices the empty title on <code>/gift-cards</code> but misses the <code>noindex</code> tag. A script adds it when the browser runs. Compare the page source with the live document in your browser’s Elements panel and look for the robots tag in each.</p>
+          </details>
+        </div>
+        <p><a href="https://forgeandfeed.com/work/findable">Repeat the six tests with Forge &amp; Feed’s case study</a></p>
+      </section>
+
+      <section class="wrap">
         <h2>What it can't tell you</h2>
         <ul>
           <li>Where you rank, how much traffic you get, or whether an assistant will quote you.</li>
-          <li>Anything that only appears after JavaScript runs. That's on purpose: the main AI crawlers don't run it either.</li>
+          <li>Changes a script makes after the HTML arrives. Findable does not execute the page’s JavaScript.</li>
           <li>Whether your text is any good, or whether a description belongs to the page it's on.</li>
           <li>Pages behind a login, or pages your robots.txt asks tools to leave alone.</li>
         </ul>

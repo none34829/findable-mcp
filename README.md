@@ -1,6 +1,6 @@
 # Findable
 
-Ask Claude or ChatGPT to check a website. Findable reads its pages the way a crawler does, then says what stops the site being found on Google or quoted by AI assistants, with the evidence and the fix.
+Findable is an open-source SEO audit MCP server. Ask Claude or ChatGPT to check a public page for crawl blocks, missing metadata and broken links. Each finding points to the evidence and a possible fix.
 
 It's three things in one repository:
 
@@ -14,7 +14,7 @@ The card for the [sample bakery site](examples) in this repository, shown in the
 
 ## Add it
 
-There's no sign-in and no key.
+Findable requires no account or API key. Your assistant may limit who can add a custom server. Check the [ChatGPT workspace permissions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) or [Claude connector limits](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) if the option is missing.
 
 **Claude Code**
 
@@ -26,13 +26,17 @@ claude mcp add --transport http findable https://findable-mcp.vercel.app/mcp
 
 **ChatGPT on the web.** Open [Plugins](https://chatgpt.com/plugins), press the plus, choose "Add custom MCP server", paste the same address and choose no authentication.
 
-Then ask: *Check example.com and tell me what's stopping it being found.*
+**Check one page first.** Replace the example address with a public page you control. Leave out private links and access codes.
+
+> Use Findable’s `check_page` on https://example.com. If you find an issue, show the evidence and a possible fix. Tell me which checks you skipped. Leave the site unchanged.
+
+Look for your page address in the result. A tool list only confirms the connection. If the job is still running, ask your assistant to fetch the same report with `get_report`. The hosted server keeps reports for about an hour. Anyone with the report ID can read it. [What Findable stores](https://findable-mcp.vercel.app/privacy)
 
 **On your own computer.** Clone this repository. The whole tool is one built file, so there's nothing to install except Node 22 or newer:
 
 ```
 claude mcp add findable -- node /path/to/findable-mcp/plugin/skills/findable/scripts/findable.mjs stdio
-node plugin/skills/findable/scripts/findable.mjs check https://example.com
+node plugin/skills/findable/scripts/findable.mjs check https://example.com --page
 ```
 
 ## A real example
@@ -55,6 +59,8 @@ F2 [medium] 2 pages won't show a proper preview when shared
 ```
 
 (Shortened. The full output also lists every page, says why each thing matters and links to the source.)
+
+**Follow-up on 20 December 2026.** We checked the public HTML directly. The homepage identifies the business as an Organization. The services and work pages now each declare a preview image, and both images returned HTTP 200 as PNG files. We verified these specific changes without recalculating the score.
 
 ## Fix it in your code
 
@@ -91,7 +97,11 @@ The score is [our own arithmetic](docs/scoring.md). It isn't a Google number and
 | False alarms | 3 | 0 |
 | Time for all six | 1.0 s | 0.9 s |
 
-These sites helped us fix the tool, so "now" is not an independent score. [Every miss is listed](evals/results/planted.md).
+We used these same sites to improve the tool. The numbers describe this set only. [Every miss is listed](evals/results/planted.md).
+
+**Try to catch a missed warning.** The [wedding page](examples/bakery/pages/wedding-cakes.html) has a draft flag. Its [template](examples/bakery/layout.mjs) adds a robots tag to the HTML. Findable detects the `noindex` directive. The [gift card page](examples/bakery/pages/gift-cards.html) adds the same tag in JavaScript. Findable reports the empty title there and misses the directive.
+
+For a release check, compare the original HTML with the rendered document and check the crawl against your route list. Even a second crawl can miss a page with no incoming links and no sitemap entry. [Repeat the six tests and inspect the results in the Forge & Feed case study](https://forgeandfeed.com/work/findable).
 
 **Real pages.** For the questions that Google's Lighthouse also answers, we compared both on 23 public pages. They agreed on 117 of 118 answers. The one difference is a Wikipedia article with images that have no alt text inside sections that are collapsed on phones: they're in the HTML, but Lighthouse only looks at what's visible. This comparison also exposed two of our bugs, now fixed. [Details](evals).
 
@@ -137,7 +147,7 @@ There's [a test for each of these](test/security.test.ts). To check the tests th
 
 ## What it can't do
 
-- It doesn't run JavaScript, so it can't see what a script adds or removes. That's deliberate, since [the main AI crawlers don't either](https://vercel.com/blog/the-rise-of-the-ai-crawler), but Google does.
+- It reads the initial HTML without running page scripts. [Google can render JavaScript](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). Check the rendered page separately.
 - It can't tell you where you rank, how much traffic you get or whether an assistant will quote you.
 - It can't judge whether your writing is good, or notice that a description belongs to another page.
 - It doesn't check links to other sites, or pictures other than link previews.
