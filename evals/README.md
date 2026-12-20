@@ -28,7 +28,18 @@ Two questions: does it find what's wrong, and does it complain about what isn't?
 
 **What to keep in mind.** We made both the sites and the tool. The answers were committed before the first run and haven't changed since, but after that first run the sites stopped being a fair test of anything we fixed. Seven of the 51 are marked in advance as things no check looks for. Two checks are never exercised here, because these sites run on localhost without https and always load: `start-page` and `https`. Both have tests of their own.
 
-CI runs this with `--check` and fails if the results get worse.
+### Reproduce both checks
+
+After `npm ci` at the repository root, run these checks locally with Node.js 22.
+
+```sh
+npm run evals -- --check
+npm test -- test/mcp.test.ts -t "checks a site and answers"
+```
+
+The first command calls the [audit engine directly](run.ts#L15-L22). It leaves the saved files intact and fails if the planted total changes, fewer issues are found or more false alarms appear. Compare the [individual misses](results/planted.md) as well. Two runs can have the same totals and miss different problems.
+
+The second command tests the [MCP client and server](../test/mcp.test.ts#L67-L77) separately. A local client calls `check_site` for a five-page fixture. The test checks the structured page count and score, then looks for a report ID and a missing description in the text. The client supplies the tool name. An assistant choosing a tool and a private API enforcing account permissions each need their own tests.
 
 ## Against Lighthouse
 
