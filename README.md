@@ -12,7 +12,7 @@ This repository includes
 
 <img src="public/card.png" width="704" alt="Report card for the sample bakery site: 76 out of 100, with four serious problems listed and the first one open to show the noindex tag it found and how to fix it">
 
-The card shows our [sample bakery site](https://github.com/none34829/findable-mcp/tree/main/examples). [Compare two pages and see which warning Findable missed](https://findable-mcp.vercel.app/#missed-noindex). After installing dependencies, start the local card preview with `npm run preview`.
+The card shows our [sample bakery site](https://github.com/none34829/findable-mcp/blob/main/examples/README.md). [Compare two pages and see which warning Findable missed](https://findable-mcp.vercel.app/#missed-noindex). After installing dependencies, start the local card preview with `npm run preview`.
 
 ## Add it
 
@@ -107,7 +107,7 @@ We used these same sites to improve the tool. The numbers describe this set only
 
 For a release check, compare the original HTML with the rendered document and check the crawl against your route list. Even a second crawl can miss a page with no incoming links and no sitemap entry. [Repeat the six tests and inspect the results in the Forge & Feed case study](https://forgeandfeed.com/work/findable).
 
-**Real pages.** For the questions that Google's Lighthouse also answers, we compared both on 23 public pages. They agreed on 117 of 118 answers. The one difference is a Wikipedia article with images that have no alt text inside sections that are collapsed on phones: they're in the HTML, but Lighthouse only looks at what's visible. This comparison also exposed two of our bugs, now fixed. [Details](https://github.com/none34829/findable-mcp/tree/main/evals).
+**Real pages.** For the questions that Google's Lighthouse also answers, we compared both on 23 public pages. They agreed on 117 of 118 answers. The one difference is a Wikipedia article with images that have no alt text inside sections that are collapsed on phones: they're in the HTML, but Lighthouse only looks at what's visible. This comparison also exposed two of our bugs, now fixed. [Compare the results check by check](https://github.com/none34829/findable-mcp/blob/main/evals/results/lighthouse.md).
 
 Checking one page took 1.5 seconds in the middle case and 12 at worst, for a site whose robots.txt asks for 4 seconds between requests.
 

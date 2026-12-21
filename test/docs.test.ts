@@ -16,13 +16,22 @@ describe("the docs match the code", () => {
     expect(read("public/index.html")).toContain('id="add"');
     expect(targets).toContain("https://findable-mcp.vercel.app/#missed-noindex");
     expect(read("public/index.html")).toContain('id="missed-noindex"');
-    expect(targets).toContain("https://github.com/none34829/findable-mcp/blob/main/evals/results/planted.md");
+    const project = "https://github.com/none34829/findable-mcp";
+    const home = read("public/index.html");
+    // GitHub excludes directory views from some crawlers. Send readers to the actual reports.
+    expect(targets).toContain(`${project}/blob/main/examples/README.md`);
+    for (const report of ["planted", "lighthouse"]) {
+      const url = `${project}/blob/main/evals/results/${report}.md`;
+      expect(targets).toContain(url);
+      expect(home).toContain(`href="${url}"`);
+    }
+    expect(home).not.toContain(`${project}/tree/`);
     for (const target of targets) {
       expect(target).toMatch(/^https:\/\//);
-      const source = /^https:\/\/github.com\/none34829\/findable-mcp\/(blob|tree)\/main\/(.+)$/.exec(target);
-      if (!source) continue;
-      const item = statSync(new URL(`../${source[2]}`, import.meta.url));
-      expect(item.isDirectory() ? "tree" : "blob").toBe(source[1]);
+      expect(target.startsWith(`${project}/tree/`)).toBe(false);
+      const files = `${project}/blob/main/`;
+      if (!target.startsWith(files)) continue;
+      expect(statSync(new URL(`../${target.slice(files.length)}`, import.meta.url)).isFile()).toBe(true);
     }
   });
 
